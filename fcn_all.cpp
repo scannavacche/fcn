@@ -4190,6 +4190,96 @@ namespace {
     // ATTENZIONE: primo prototipo numerico. Il 'k trovato' e' il primo
     // successo OSSERVATO nella griglia campionata, non il minimo matematico.
 
+    struct JLCoeffMatrix {
+        JLMatrixDistribution distribution;
+        const char* label;        // CSV, human-readable
+        const char* suffix;       // intestazione k95/C95
+        int sparse_s;             // 0 per Gaussian/Rademacher
+    };
+
+    struct JLCoeffEstimate {
+        int k = -1;              // -1 => nessun successo sulla griglia
+        double c = -1.0;
+    };
+
+    static std::vector<JLCoeffMatrix> JL_coeff_selected_matrices(
+        int gaussian, int rademacher, int sparse_s)
+    {
+        std::vector<JLCoeffMatrix> selected;
+        if (gaussian)
+            selected.push_back({JLMatrixDistribution::Gaussian, "Gaussian", "G", 0});
+        if (rademacher)
+            selected.push_back({JLMatrixDistribution::Rademacher, "Rademacher", "R", 0});
+        if (sparse_s > 0)
+            selected.push_back({JLMatrixDistribution::Sparse, "Sparse", "S", sparse_s});
+        return selected;
+    }
+
+    // Unica tabella per n o d variabile. CGar,Cmin,Cmax sono la garanzia
+    // della DIMOSTRAZIONE GAUSSIANA, non delle altre distribuzioni.
+    // k0 e' il ceil usato come ancora operativa della ricerca.
+    static void JL_coeff_print_comparison(
+        const char* varying, int varying_value, int n, int success_pct,
+        const std::vector<double>& eps_values,
+        const std::vector<int>& k0_values,
+        const std::vector<JLCoeffMatrix>& matrices,
+        const std::vector<std::vector<JLCoeffEstimate>>& estimates)
+    {
+        const double log_n = std::log(static_cast<double>(n));
+        const double delta = 1.0 - static_cast<double>(success_pct) / 100.0;
+        const bool guarantee_defined = (delta > 0.0 && delta < 1.0);
+        const double log_term = guarantee_defined
+            ? std::log(static_cast<double>(n)) +
+              std::log(static_cast<double>(n-1)) - std::log(delta)
+            : 0.0;
+        const double cmin = guarantee_defined ? 4.0 * log_term / log_n : 0.0;
+        const double cmax = 3.0 * cmin;
+        auto print_k = [](int v) {
+            if (v >= 0) std::cout << std::setw(6) << v;
+            else std::cout << std::setw(6) << "--";
+        };
+        auto print_c = [](double v) {
+            if (v >= 0.0 && std::isfinite(v))
+                std::cout << std::fixed << std::setprecision(2) << std::setw(6) << v;
+            else std::cout << std::setw(6) << "--";
+        };
+        std::cout << '\n' << std::setw(4) << varying << ' '
+                  << std::setw(4) << "eps" << " |" << std::setw(6) << "k0";
+        for (const auto& m : matrices)
+            std::cout << std::setw(6) << (std::string("k95") + m.suffix);
+        std::cout << std::setw(6) << "kGar" << " |";
+        for (const auto& m : matrices)
+            std::cout << std::setw(6) << (std::string("C95") + m.suffix);
+        std::cout << std::setw(6) << "CGar" << std::setw(6) << "Cmin"
+                  << std::setw(6) << "Cmax" << '\n';
+        for (std::size_t e = 0; e < eps_values.size(); ++e) {
+            const double eps = eps_values[e];
+            const double tail = eps*eps/4.0 - eps*eps*eps/6.0;
+            const double kgar_star = guarantee_defined ? log_term / tail : -1.0;
+            const int kgar = (kgar_star > 0.0 &&
+                kgar_star < static_cast<double>(std::numeric_limits<int>::max()))
+                ? static_cast<int>(std::ceil(kgar_star)) : -1;
+            const double cgar = guarantee_defined ? kgar_star*eps*eps/log_n : -1.0;
+            std::cout << std::setw(4) << varying_value << ' '
+                      << std::fixed << std::setprecision(2) << std::setw(4) << eps
+                      << " |";
+            print_k(k0_values[e]);
+            for (std::size_t j = 0; j < matrices.size(); ++j)
+                print_k(estimates[j][e].k);
+            print_k(kgar);
+            std::cout << " |";
+            for (std::size_t j = 0; j < matrices.size(); ++j)
+                print_c(estimates[j][e].c);
+            print_c(cgar);
+            print_c(guarantee_defined ? cmin : -1.0);
+            print_c(guarantee_defined ? cmax : -1.0);
+            std::cout << '\n';
+        }
+        if (!guarantee_defined)
+            std::cout << "Garanzia gaussiana non finita per successo richiesto 100%.\n";
+        std::cout << "k0=ceil(ln(n)/eps^2); kGar e C di garanzia: teoria GAUSSIANA.\n";
+    }
+
     void JL_stima_coeff_n()     // Menu JL-4 - Dipendenza di k da n
     {
         const jl_files::Store files{"data"};
@@ -4221,6 +4311,8 @@ namespace {
         while (JL_stima_coeff_n_form::prompt(params)) {
             clear_screen();
             CoutGuard cout_guard;
+            const auto matrices = JL_coeff_selected_matrices(
+                params.gaussian, params.rademacher, params.sparse_s);
 
             // Progressioni: rispettiamo esattamente min/max e il passo richiesto.
             // Se il passo non raggiunge max, non inventiamo un ultimo punto.
@@ -4288,7 +4380,7 @@ namespace {
             // eps_min_pct, eps_max_pct, eps_step_pct 
             // descrivono la griglia delle soglie in punti percentuali. 
             //
-            // distribuzione = per ora Gaussian (ci sono le varianti Rademacher e sparse).
+            // distribuzione e sparse_s distinguono tutti i test nella stessa run.
             //
             // n_min/max/step/mode descrivono la griglia a d fisso.
             //
@@ -4302,7 +4394,7 @@ namespace {
             scan_csv << "run_id,n,d,k,eps,k0,T,seed_X,seed_A_start,"
                         "successi,successo_pct,media_delta,media_max,"
                         "obiettivo_pct,n_min,n_max,n_step,n_mode,"
-                        "eps_min_pct,eps_max_pct,eps_step_pct,distribuzione\n";
+                        "eps_min_pct,eps_max_pct,eps_step_pct,distribuzione,sparse_s\n";
             //
             // summary.csv - una riga per (n, d, eps).
             //
@@ -4325,15 +4417,15 @@ namespace {
             // esito distingue SUCCESSO, K0_FUORI_RANGE, limite testato
             // senza successo, BUDGET_ESAUTITO e GRIGLIA_INCOMPLETA.
             // 
-            // Il tempo del dataset include generazione, distanze originali
-            // e ricerca in k. Esclude l'export ed e' ripetuto per ogni eps.
+            // Il tempo della matrice misura la sola ricerca in k;
+            // X e distanze originali sono preparati una volta, fuori misura.
             //
 
             summary_csv << "run_id,n,d,eps,k0,k_non_successo,k_successo,"
                         "C_hat,successo_pct,T,seed_X,seed_A_start,"
                         "k_valutati,esito,obiettivo_pct,"
                         "n_min,n_max,n_step,n_mode,"
-                        "eps_min_pct,eps_max_pct,eps_step_pct,distribuzione,"
+                        "eps_min_pct,eps_max_pct,eps_step_pct,distribuzione,sparse_s,"
                         "k_max_valutato,best_successi,best_successo_pct,best_k,"
                         "k_cap_testato,budget_esaurito,tempo_n_s\n";
 
@@ -4343,7 +4435,10 @@ namespace {
                     << "  successo richiesto = " << params.success_pct << "%\n"
                     << "seed X = " << params.seed_X
                     << "  seed A iniziale = " << params.seed_A << "\n"
-                    << "n da " << params.n_min << " a " << params.n_max
+                    << "matrici selezionate: ";
+            for (const auto& m : matrices)
+                std::cout << m.label << (m.sparse_s ? " s=" + std::to_string(m.sparse_s) : "") << ' ';
+            std::cout << "\nn da " << params.n_min << " a " << params.n_max
                     << " con passo/fattore=" << params.n_step
                     << " e modo=" << params.n_mode << '\n'
                     << "epsilon da " << params.eps_min_pct << "% a "
@@ -4357,7 +4452,6 @@ namespace {
                         " e raffinamento locale.\n";
 
             for (const int n : n_values) {
-                const auto n_start = std::chrono::steady_clock::now();
                 auto [X, label] = genera_cluster(n, params.d, params.seed_X);
                 if (X.size() != label.size())
                     throw std::runtime_error("JL coefficiente: X e label incompatibili");
@@ -4381,8 +4475,13 @@ namespace {
                     k0_values.push_back(static_cast<int>(
                         std::ceil(log_n / (eps * eps))));
 
-                // Calcoli effettuati: la chiave k evita ogni Monte Carlo duplicato.
-                std::map<int, MCResult> cache;
+                // Le matrici condividono X, coppie e k0, ma NON la cache MC.
+                std::vector<std::vector<JLCoeffEstimate>> compared(
+                    matrices.size(), std::vector<JLCoeffEstimate>(eps_values.size()));
+                for (std::size_t matrix_idx = 0; matrix_idx < matrices.size(); ++matrix_idx) {
+                    const auto& matrix_spec = matrices[matrix_idx];
+                    const auto matrix_start = std::chrono::steady_clock::now();
+                    std::map<int, MCResult> cache;
 
                 auto evaluate = [&](int k) -> bool {
                     if (k < 1 || k > k_cap) return false;
@@ -4403,8 +4502,8 @@ namespace {
                         const unsigned seed_A = static_cast<unsigned>(
                             static_cast<std::uint64_t>(params.seed_A) + t);
                         Mat A = matrix_random_jl(
-                            k, params.d, JLMatrixDistribution::Gaussian,
-                            seed_A, 3);
+                            k, params.d, matrix_spec.distribution,
+                            seed_A, matrix_spec.sparse_s ? matrix_spec.sparse_s : 3);
                         Mat Y = matrix_prodotto_matrix(X, matrix_trasposta(A));
 
                         double sum_delta = 0.0;
@@ -4491,7 +4590,7 @@ namespace {
                 }
 
                 const double elapsed_s = std::chrono::duration<double>(
-                    std::chrono::steady_clock::now() - n_start).count();
+                    std::chrono::steady_clock::now() - matrix_start).count();
 
                 std::cout << "\n\n n=" << n << "  coppie=" << pairs.size()
                         << "  k valutati=" << cache.size()
@@ -4499,8 +4598,10 @@ namespace {
                         << "  k limite=" << k_cap
                         << "  tempo=" << std::fixed << std::setprecision(2)
                         << elapsed_s << " s" << '\n';
-                std::cout << "                k non   k con               riusc.\n"
-                            "     eps    k0    riusc.  riusc.    C_hat       %   esito\n";
+                std::cout << "  matrice=" << matrix_spec.label
+                          << (matrix_spec.sparse_s ? " s=" + std::to_string(matrix_spec.sparse_s) : "")
+                          << "\n                k non   k con               riusc.\n"
+                             "     eps    k0    riusc.  riusc.    C_hat       %   esito\n";
 
                 // Esporta l'intera curva (n,k,epsilon), ordinata per k.
                 // Formattazione locale per CAMPO: niente 0.30000000000000004.
@@ -4519,7 +4620,8 @@ namespace {
                                 << params.n_min << ',' << params.n_max << ','
                                 << params.n_step << ',' << params.n_mode << ','
                                 << params.eps_min_pct << ',' << params.eps_max_pct << ','
-                                << params.eps_step_pct << ",Gaussian" << '\n';
+                                << params.eps_step_pct << ',' << matrix_spec.label
+                                << ',' << matrix_spec.sparse_s << '\n';
                     }
                 }
 
@@ -4553,6 +4655,7 @@ namespace {
                         : -1.0;
                     const double pct = found
                         ? 100.0 * upper->second.successi[e] / params.T : 0.0;
+                    if (found) compared[matrix_idx][e] = {k_hit, c_hat};
 
                     int best_successi = -1;
                     int best_k = -1;
@@ -4611,7 +4714,8 @@ namespace {
                                 << params.n_min << ',' << params.n_max << ','
                                 << params.n_step << ',' << params.n_mode << ','
                                 << params.eps_min_pct << ',' << params.eps_max_pct << ','
-                                << params.eps_step_pct << ",Gaussian"
+                                << params.eps_step_pct << ',' << matrix_spec.label
+                                << ',' << matrix_spec.sparse_s
                                 << ',' << cache.rbegin()->first
                                 << ',';
                     if (best_successi >= 0) summary_csv << best_successi;
@@ -4627,6 +4731,9 @@ namespace {
                 }
                 scan_csv.flush();
                 summary_csv.flush();
+                } // distribuzione
+                JL_coeff_print_comparison("n", n, n,
+                    params.success_pct, eps_values, k0_values, matrices, compared);
             }
 
             scan_csv.close();
@@ -4684,6 +4791,8 @@ namespace {
         while (JL_stima_coeff_d_form::prompt(params)) {
             clear_screen();
             CoutGuard cout_guard;
+            const auto matrices = JL_coeff_selected_matrices(
+                params.gaussian, params.rademacher, params.sparse_s);
 
             // Progressioni: rispettiamo esattamente min/max e il passo richiesto.
             // Se il passo non raggiunge max, non inventiamo un ultimo punto.
@@ -4750,7 +4859,7 @@ namespace {
             // eps_min_pct, eps_max_pct, eps_step_pct 
             // descrivono la griglia delle soglie in punti percentuali. 
             //
-            // distribuzione = per ora Gaussian (ci sono le varianti Rademacher e sparse).
+            // distribuzione e sparse_s distinguono tutti i test nella stessa run.
             //
             // d_min/max/step/mode descrivono la griglia a n fisso.
             // Modo 1: si somma d_step. Modo 2: si moltiplica per d_step.
@@ -4764,7 +4873,7 @@ namespace {
             scan_csv << "run_id,n,d,k,eps,k0,T,seed_X,seed_A_start,"
                         "successi,successo_pct,media_delta,media_max,"
                         "obiettivo_pct,d_min,d_max,d_step,d_mode,"
-                        "eps_min_pct,eps_max_pct,eps_step_pct,distribuzione\n";
+                        "eps_min_pct,eps_max_pct,eps_step_pct,distribuzione,sparse_s\n";
             //
             // summary.csv - una riga per (n, d, eps).
             //
@@ -4787,14 +4896,14 @@ namespace {
             // esito distingue SUCCESSO, K0_FUORI_RANGE, limite testato
             // senza successo, BUDGET_ESAUTITO e GRIGLIA_INCOMPLETA.
             // 
-            // Il tempo del dataset include generazione, distanze originali
-            // e ricerca in k. Esclude l'export ed e' ripetuto per ogni eps.
+            // Il tempo della matrice misura la sola ricerca in k;
+            // X e distanze originali sono preparati una volta, fuori misura.
             //
             summary_csv << "run_id,n,d,eps,k0,k_non_successo,k_successo,"
                         "C_hat,successo_pct,T,seed_X,seed_A_start,"
                         "k_valutati,esito,obiettivo_pct,"
                         "d_min,d_max,d_step,d_mode,"
-                        "eps_min_pct,eps_max_pct,eps_step_pct,distribuzione,"
+                        "eps_min_pct,eps_max_pct,eps_step_pct,distribuzione,sparse_s,"
                         "k_max_valutato,best_successi,best_successo_pct,best_k,"
                         "k_cap_testato,budget_esaurito,tempo_d_s\n";
 
@@ -4804,7 +4913,10 @@ namespace {
                     << "  successo richiesto = " << params.success_pct << "%\n"
                     << "seed X = " << params.seed_X
                     << "  seed A iniziale = " << params.seed_A << "\n"
-                    << "d da " << params.d_min << " a " << params.d_max
+                    << "matrici selezionate: ";
+            for (const auto& m : matrices)
+                std::cout << m.label << (m.sparse_s ? " s=" + std::to_string(m.sparse_s) : "") << ' ';
+            std::cout << "\nd da " << params.d_min << " a " << params.d_max
                     << " con passo/fattore=" << params.d_step
                     << " e modo=" << params.d_mode << '\n'
                     << "epsilon da " << params.eps_min_pct << "% a "
@@ -4826,7 +4938,6 @@ namespace {
             const int k_cap_common = params.d_min - 1;
 
             for (const int d : d_values) {
-                const auto d_start = std::chrono::steady_clock::now();
                 const int k_cap = k_cap_common;
                 auto [X, label] = genera_cluster(n, d, params.seed_X);
                 if (X.size() != label.size())
@@ -4850,8 +4961,13 @@ namespace {
                     k0_values.push_back(static_cast<int>(
                         std::ceil(log_n / (eps * eps))));
 
-                // Calcoli effettuati: la chiave k evita ogni Monte Carlo duplicato.
-                std::map<int, MCResult> cache;
+                // Le matrici condividono X, coppie e k0, ma NON la cache MC.
+                std::vector<std::vector<JLCoeffEstimate>> compared(
+                    matrices.size(), std::vector<JLCoeffEstimate>(eps_values.size()));
+                for (std::size_t matrix_idx = 0; matrix_idx < matrices.size(); ++matrix_idx) {
+                    const auto& matrix_spec = matrices[matrix_idx];
+                    const auto matrix_start = std::chrono::steady_clock::now();
+                    std::map<int, MCResult> cache;
 
                 auto evaluate = [&](int k) -> bool {
                     if (k < 1 || k > k_cap) return false;
@@ -4872,8 +4988,8 @@ namespace {
                         const unsigned seed_A = static_cast<unsigned>(
                             static_cast<std::uint64_t>(params.seed_A) + t);
                         Mat A = matrix_random_jl(
-                            k, d, JLMatrixDistribution::Gaussian,
-                            seed_A, 3);
+                            k, d, matrix_spec.distribution,
+                            seed_A, matrix_spec.sparse_s ? matrix_spec.sparse_s : 3);
                         Mat Y = matrix_prodotto_matrix(X, matrix_trasposta(A));
 
                         double sum_delta = 0.0;
@@ -4960,7 +5076,7 @@ namespace {
                 }
 
                 const double elapsed_s = std::chrono::duration<double>(
-                    std::chrono::steady_clock::now() - d_start).count();
+                    std::chrono::steady_clock::now() - matrix_start).count();
 
                 std::cout << "\n\n d=" << d << "  coppie=" << pairs.size()
                         << "  k valutati=" << cache.size()
@@ -4968,8 +5084,10 @@ namespace {
                         << "  k limite comune=" << k_cap
                         << "  tempo=" << std::fixed << std::setprecision(2)
                         << elapsed_s << " s" << '\n';
-                std::cout << "                k non   k con               riusc.\n"
-                            "     eps    k0    riusc.  riusc.    C_hat       %   esito\n";
+                std::cout << "  matrice=" << matrix_spec.label
+                          << (matrix_spec.sparse_s ? " s=" + std::to_string(matrix_spec.sparse_s) : "")
+                          << "\n                k non   k con               riusc.\n"
+                             "     eps    k0    riusc.  riusc.    C_hat       %   esito\n";
 
                 // Esporta l'intera curva (n,k,epsilon), ordinata per k.
                 // Formattazione locale per CAMPO: niente 0.30000000000000004.
@@ -4988,7 +5106,8 @@ namespace {
                                 << params.d_min << ',' << params.d_max << ','
                                 << params.d_step << ',' << params.d_mode << ','
                                 << params.eps_min_pct << ',' << params.eps_max_pct << ','
-                                << params.eps_step_pct << ",Gaussian" << '\n';
+                                << params.eps_step_pct << ',' << matrix_spec.label
+                                << ',' << matrix_spec.sparse_s << '\n';
                     }
                 }
 
@@ -5023,6 +5142,7 @@ namespace {
                         : -1.0;
                     const double pct = found
                         ? 100.0 * upper->second.successi[e] / params.T : 0.0;
+                    if (found) compared[matrix_idx][e] = {k_hit, c_hat};
 
                     int best_successi = -1;
                     int best_k = -1;
@@ -5081,7 +5201,8 @@ namespace {
                                 << params.d_min << ',' << params.d_max << ','
                                 << params.d_step << ',' << params.d_mode << ','
                                 << params.eps_min_pct << ',' << params.eps_max_pct << ','
-                                << params.eps_step_pct << ",Gaussian"
+                                << params.eps_step_pct << ',' << matrix_spec.label
+                                << ',' << matrix_spec.sparse_s
                                 << ',' << cache.rbegin()->first
                                 << ',';
                     if (best_successi >= 0) summary_csv << best_successi;
@@ -5099,6 +5220,9 @@ namespace {
                 }
                 scan_csv.flush();
                 summary_csv.flush();
+                } // distribuzione
+                JL_coeff_print_comparison("d", d, n,
+                    params.success_pct, eps_values, k0_values, matrices, compared);
             }
 
             scan_csv.close();

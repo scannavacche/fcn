@@ -317,6 +317,9 @@ struct JLCoeffNParams {
     int seed_A = 12345;
     int T = 120;
     int success_pct = 95;
+    int gaussian = 1;    // 1=S, 0=N; default fedele al test originario
+    int rademacher = 0; // 1=S, 0=N
+    int sparse_s = 0;   // 0=esclusa, 1=Rademacher, 3=Achlioptas
 };
 
 namespace JL_stima_coeff_n_form {
@@ -338,6 +341,9 @@ struct JLCoeffDParams {
     int seed_A = 12345;
     int T = 120;
     int success_pct = 95;
+    int gaussian = 1;    // 1=S, 0=N; default fedele al test originario
+    int rademacher = 0; // 1=S, 0=N
+    int sparse_s = 0;   // 0=esclusa, 1=Rademacher, 3=Achlioptas
 };
 
 namespace JL_stima_coeff_d_form {

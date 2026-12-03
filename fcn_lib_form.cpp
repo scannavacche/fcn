@@ -4335,7 +4335,7 @@ namespace JL_distanze_dataMC_form {
 // Si affida agli include GNPORT e fcn_form gia' presenti nel .cpp.
 namespace JL_stima_coeff_n_form {
     namespace {
-        constexpr std::size_t FIELD_COUNT = 12;
+        constexpr std::size_t FIELD_COUNT = 15;
 
         struct FieldDef {
             int poslab;             // label logica della posizione, NON indice
@@ -4357,9 +4357,12 @@ namespace JL_stima_coeff_n_form {
             {22, "Passo",    "Passo epsilon in punti percentuali",             2, 1, 99},
             {30, "d",        "Dimensione originale, fissata per la campagna",  4, 2, 9999},
             {31, "Seed X",   "Seme per la generazione dei dataset",            9, 0, 999999999},
-            {40, "Seed A",   "Seme iniziale delle matrici JL",                 9, 0, 999999999},
-            {41, "T",        "Numero di proiezioni per ogni k",                4, 1, 2000},
-            {42, "Succ.%",   "Frequenza percentuale richiesta per il successo", 3, 1, 100}
+            {32, "Seed A",   "Seme iniziale delle matrici JL",                 9, 0, 999999999},
+            {33, "T",        "Numero di proiezioni per ogni k",                4, 1, 2000},
+            {40, "Succ.%",   "Frequenza percentuale richiesta per il successo", 3, 1, 100},
+            {41, "Gaussiana", "Gaussiana: 1=Si, 0=No",                        1, 0, 1},
+            {42, "Rademacher", "Rademacher: 1=Si, 0=No",                     1, 0, 1},
+            {43, "Sparse s", "Sparse: 0..99 (0=No, 1=Rademacher, 3=Achlioptas)", 2, 0, 99}
         };
 
         constexpr int cell_col[4] = {3, 22, 41, 60};
@@ -4385,8 +4388,15 @@ namespace JL_stima_coeff_n_form {
             const int top = l.viewport.top;
             fcn_form::write(top + 1, 3, "OSSERVAZIONI n (modo 1: +passo; 2: x fattore)", width - 3);
             fcn_form::write(top + 4, 3, "SOGLIE epsilon (valori percentuali: 20 = 0.20)", width - 3);
-            fcn_form::write(top + 7, 3, "DATASET (dimensione d e seed di X)", width - 3);
-            fcn_form::write(top + 10, 3, "MONTE CARLO (seed di A, T e successo richiesto)", width - 3);
+            fcn_form::write(top + 7, 3, "DATASET E MONTE CARLO (dimensione, semi, T)", width - 3);
+            fcn_form::write(top + 10, 3, "SOGLIA DI SUCCESSO E SCELTA DELLE MATRICI", width - 3);
+            // Ultime due righe del viewport minimo a 14 righe; larghezza <= 76.
+            fcn_form::write(top + 12, 3,
+                "Gaussiana/Rademacher: 1=Si, 0=No; Sparse: 0=No, 1=Rademacher, 3=Achlioptas",
+                width - 3);
+            fcn_form::write(top + 13, 3,
+                "Sparse (s>=1): P(Aij=0)=1-1/s; P(Aij=+sqrt(s/k))=P(Aij=-sqrt(s/k))=1/(2s)",
+                width - 3);
 
             fcn_form::separator(l.bottom_separator_row, l.terminal_columns);
             fcn_form::separator(l.status_separator_row, l.terminal_columns);
@@ -4514,13 +4524,13 @@ namespace JL_stima_coeff_n_form {
 
         void help(const GnFormContext& ctx, void*) {
             std::vector<std::string> lines {
-                "F1 HELP - JL: stima coefficiente",
-                "",
-                "Progressione di n: modo 1 = lineare, modo 2 = geometrico.",
-                "Epsilon e successo richiesto sono percentuali intere.",
-                "HOME/END: primo/ultimo campo del form.",
-                "CTRL+SX/DX: inizio/fine riga; CTRL+SU/GIU: testa/coda colonna.",
-                "",
+                "F1 - JL: stima C95 al variare di n",
+                "n: modo 1=+passo, modo 2=x fattore; eps e Succ.% in %.",
+                "Gaussiana: 1=Si, 0=No; Rademacher: 1=Si, 0=No.",
+                "Sparse s: 0=No; 1=Rademacher; 3=Achlioptas (max 99).",
+                "Sparse: P(Aij=0)=1-1/s; P(Aij=+sqrt(s/k))=P(Aij=-sqrt(s/k))=1/(2s).",
+                "Successo: TUTTE le coppie rispettano eps; soglia Succ.% su T.",
+                "HOME/END = estremi form; CTRL+frecce = bordi; F10 = esegui.",
                 "Parametri [min .. max]:"
             };
             for (const auto& f : field_defs) {
@@ -4579,6 +4589,14 @@ namespace JL_stima_coeff_n_form {
                     ctx.message = "epsilon massimo deve essere >= epsilon minimo";
                     return false;
                 }
+                // Vincolo di merito tra i tre campi; i loro bounds sono in ENTRY.
+                if (std::stoi(ctx.values[12]) == 0 &&
+                    std::stoi(ctx.values[13]) == 0 &&
+                    std::stoi(ctx.values[14]) == 0) {
+                    ctx.lab = 12;
+                    ctx.message = "Selezionare almeno una matrice A";
+                    return false;
+                }
             } catch (const std::exception&) {
                 // Difesa sui dati non interpretabili, non sostituisce ENTRY.
                 ctx.message = "Valore numerico non interpretabile";
@@ -4595,7 +4613,9 @@ namespace JL_stima_coeff_n_form {
             std::to_string(p.eps_min_pct), std::to_string(p.eps_max_pct),
             std::to_string(p.eps_step_pct), std::to_string(p.d),
             std::to_string(p.seed_X), std::to_string(p.seed_A),
-            std::to_string(p.T), std::to_string(p.success_pct)
+            std::to_string(p.T), std::to_string(p.success_pct),
+            std::to_string(p.gaussian), std::to_string(p.rademacher),
+            std::to_string(p.sparse_s)
         };
         GnFormRunSpec spec{};
         spec.layout_options.header_rows = 2;
@@ -4633,6 +4653,9 @@ namespace JL_stima_coeff_n_form {
         updated.seed_A = std::stoi(values[9]);
         updated.T = std::stoi(values[10]);
         updated.success_pct = std::stoi(values[11]);
+        updated.gaussian = std::stoi(values[12]);
+        updated.rademacher = std::stoi(values[13]);
+        updated.sparse_s = std::stoi(values[14]);
         p = updated;  // Commit soltanto dopo F10.
         return true;
     }
@@ -4640,7 +4663,7 @@ namespace JL_stima_coeff_n_form {
 
 namespace JL_stima_coeff_d_form {
     namespace {
-        constexpr std::size_t FIELD_COUNT = 12;
+        constexpr std::size_t FIELD_COUNT = 15;
 
         struct FieldDef {
             int poslab;             // label logica della posizione, NON indice
@@ -4662,9 +4685,12 @@ namespace JL_stima_coeff_d_form {
             {22, "Passo",    "Passo epsilon in punti percentuali",             2, 1, 99},
             {30, "n",        "Numero di osservazioni, fisso per la campagna",  4, 2, 9999},
             {31, "Seed X",   "Seme per la generazione dei dataset",            9, 0, 999999999},
-            {40, "Seed A",   "Seme iniziale delle matrici JL",                 9, 0, 999999999},
-            {41, "T",        "Numero di proiezioni per ogni k",                4, 1, 2000},
-            {42, "Succ.%",   "Frequenza percentuale richiesta per il successo", 3, 1, 100}
+            {32, "Seed A",   "Seme iniziale delle matrici JL",                 9, 0, 999999999},
+            {33, "T",        "Numero di proiezioni per ogni k",                4, 1, 2000},
+            {40, "Succ.%",   "Frequenza percentuale richiesta per il successo", 3, 1, 100},
+            {41, "Gaussiana", "Gaussiana: 1=Si, 0=No",                        1, 0, 1},
+            {42, "Rademacher", "Rademacher: 1=Si, 0=No",                     1, 0, 1},
+            {43, "Sparse s", "Sparse: 0..99 (0=No, 1=Rademacher, 3=Achlioptas)", 2, 0, 99}
         };
 
         constexpr int cell_col[4] = {3, 22, 41, 60};
@@ -4690,8 +4716,15 @@ namespace JL_stima_coeff_d_form {
             const int top = l.viewport.top;
             fcn_form::write(top + 1, 3, "DIMENSIONE d (modo 1: +passo; 2: x fattore)", width - 3);
             fcn_form::write(top + 4, 3, "SOGLIE epsilon (valori percentuali: 20 = 0.20)", width - 3);
-            fcn_form::write(top + 7, 3, "DATASET (numero osservazioni n e seed di X)", width - 3);
-            fcn_form::write(top + 10, 3, "MONTE CARLO (seed di A, T e successo richiesto)", width - 3);
+            fcn_form::write(top + 7, 3, "DATASET E MONTE CARLO (dimensione, semi, T)", width - 3);
+            fcn_form::write(top + 10, 3, "SOGLIA DI SUCCESSO E SCELTA DELLE MATRICI", width - 3);
+            // Ultime due righe del viewport minimo a 14 righe; larghezza <= 76.
+            fcn_form::write(top + 12, 3,
+                "Gaussiana/Rademacher: 1=Si, 0=No; Sparse: 0=No, 1=Rademacher, 3=Achlioptas",
+                width - 3);
+            fcn_form::write(top + 13, 3,
+                "Sparse (s>=1): P(Aij=0)=1-1/s; P(Aij=+sqrt(s/k))=P(Aij=-sqrt(s/k))=1/(2s)",
+                width - 3);
 
             fcn_form::separator(l.bottom_separator_row, l.terminal_columns);
             fcn_form::separator(l.status_separator_row, l.terminal_columns);
@@ -4819,13 +4852,13 @@ namespace JL_stima_coeff_d_form {
 
         void help(const GnFormContext& ctx, void*) {
             std::vector<std::string> lines {
-                "F1 HELP - JL: stima coefficiente",
-                "",
-                "Progressione di d: modo 1 = lineare, modo 2 = geometrico.",
-                "Epsilon e successo richiesto sono percentuali intere.",
-                "HOME/END: primo/ultimo campo del form.",
-                "CTRL+SX/DX: inizio/fine riga; CTRL+SU/GIU: testa/coda colonna.",
-                "",
+                "F1 - JL: stima C95 al variare di d",
+                "d: modo 1=+passo, modo 2=x fattore; eps e Succ.% in %.",
+                "Gaussiana: 1=Si, 0=No; Rademacher: 1=Si, 0=No.",
+                "Sparse s: 0=No; 1=Rademacher; 3=Achlioptas (max 99).",
+                "Sparse: P(Aij=0)=1-1/s; P(Aij=+sqrt(s/k))=P(Aij=-sqrt(s/k))=1/(2s).",
+                "Successo: TUTTE le coppie rispettano eps; soglia Succ.% su T.",
+                "HOME/END = estremi form; CTRL+frecce = bordi; F10 = esegui.",
                 "Parametri [min .. max]:"
             };
             for (const auto& f : field_defs) {
@@ -4884,6 +4917,14 @@ namespace JL_stima_coeff_d_form {
                     ctx.message = "epsilon massimo deve essere >= epsilon minimo";
                     return false;
                 }
+                // Vincolo di merito tra i tre campi; i loro bounds sono in ENTRY.
+                if (std::stoi(ctx.values[12]) == 0 &&
+                    std::stoi(ctx.values[13]) == 0 &&
+                    std::stoi(ctx.values[14]) == 0) {
+                    ctx.lab = 12;
+                    ctx.message = "Selezionare almeno una matrice A";
+                    return false;
+                }
             } catch (const std::exception&) {
                 // Difesa sui dati non interpretabili, non sostituisce ENTRY.
                 ctx.message = "Valore numerico non interpretabile";
@@ -4900,7 +4941,9 @@ namespace JL_stima_coeff_d_form {
             std::to_string(p.eps_min_pct), std::to_string(p.eps_max_pct),
             std::to_string(p.eps_step_pct), std::to_string(p.n),
             std::to_string(p.seed_X), std::to_string(p.seed_A),
-            std::to_string(p.T), std::to_string(p.success_pct)
+            std::to_string(p.T), std::to_string(p.success_pct),
+            std::to_string(p.gaussian), std::to_string(p.rademacher),
+            std::to_string(p.sparse_s)
         };
         GnFormRunSpec spec{};
         spec.layout_options.header_rows = 2;
@@ -4938,6 +4981,9 @@ namespace JL_stima_coeff_d_form {
         updated.seed_A = std::stoi(values[9]);
         updated.T = std::stoi(values[10]);
         updated.success_pct = std::stoi(values[11]);
+        updated.gaussian = std::stoi(values[12]);
+        updated.rademacher = std::stoi(values[13]);
+        updated.sparse_s = std::stoi(values[14]);
         p = updated;  // Commit soltanto dopo F10.
         return true;
     }
