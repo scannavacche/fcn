@@ -1,0 +1,601 @@
+<?xml version="1.0" encoding="utf-8"  standalone="no"?>
+<svg 
+ width="1800" height="900"
+ viewBox="0 0 1800 900"
+ xmlns="http://www.w3.org/2000/svg"
+ xmlns:xlink="http://www.w3.org/1999/xlink"
+>
+
+<title>Gnuplot</title>
+<desc>Produced by GNUPLOT 6.0 patchlevel 0 </desc>
+
+<g id="gnuplot_canvas">
+
+<rect x="0" y="0" width="1800" height="900" fill="none"/>
+<defs>
+
+	<circle id='gpDot' r='0.5' stroke-width='0.5' stroke='currentColor'/>
+	<path id='gpPt0' stroke-width='0.267' stroke='currentColor' d='M-1,0 h2 M0,-1 v2'/>
+	<path id='gpPt1' stroke-width='0.267' stroke='currentColor' d='M-1,-1 L1,1 M1,-1 L-1,1'/>
+	<path id='gpPt2' stroke-width='0.267' stroke='currentColor' d='M-1,0 L1,0 M0,-1 L0,1 M-1,-1 L1,1 M-1,1 L1,-1'/>
+	<rect id='gpPt3' stroke-width='0.267' stroke='currentColor' x='-1' y='-1' width='2' height='2'/>
+	<rect id='gpPt4' stroke-width='0.267' stroke='currentColor' fill='currentColor' x='-1' y='-1' width='2' height='2'/>
+	<circle id='gpPt5' stroke-width='0.267' stroke='currentColor' cx='0' cy='0' r='1'/>
+	<use xlink:href='#gpPt5' id='gpPt6' fill='currentColor' stroke='none'/>
+	<path id='gpPt7' stroke-width='0.267' stroke='currentColor' d='M0,-1.33 L-1.33,0.67 L1.33,0.67 z'/>
+	<use xlink:href='#gpPt7' id='gpPt8' fill='currentColor' stroke='none'/>
+	<use xlink:href='#gpPt7' id='gpPt9' stroke='currentColor' transform='rotate(180)'/>
+	<use xlink:href='#gpPt9' id='gpPt10' fill='currentColor' stroke='none'/>
+	<use xlink:href='#gpPt3' id='gpPt11' stroke='currentColor' transform='rotate(45)'/>
+	<use xlink:href='#gpPt11' id='gpPt12' fill='currentColor' stroke='none'/>
+	<path id='gpPt13' stroke-width='0.267' stroke='currentColor' d='M0,1.330 L1.265,0.411 L0.782,-1.067 L-0.782,-1.076 L-1.265,0.411 z'/>
+	<use xlink:href='#gpPt13' id='gpPt14' fill='currentColor' stroke='none'/>
+	<filter id='textbox' filterUnits='objectBoundingBox' x='0' y='0' height='1' width='1'>
+	  <feFlood flood-color='white' flood-opacity='1' result='bgnd'/>
+	  <feComposite in='SourceGraphic' in2='bgnd' operator='atop'/>
+	</filter>
+	<filter id='greybox' filterUnits='objectBoundingBox' x='0' y='0' height='1' width='1'>
+	  <feFlood flood-color='lightgrey' flood-opacity='1' result='grey'/>
+	  <feComposite in='SourceGraphic' in2='grey' operator='atop'/>
+	</filter>
+</defs>
+<g fill="none" color="white" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(900.00,24.75)" stroke="none" fill="rgb(255,0,255)" font-family="Helvetica" font-size="30.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica"  font-weight="bold" >Sovrapposizione quadratica U</tspan><tspan font-family="Helvetica"  font-weight="bold"  font-size="24.0" dy="9.00px">X</tspan><tspan font-family="Helvetica"  font-weight="bold"  dy="-24.00px">T</tspan><tspan font-family="Helvetica"  font-weight="bold"  font-size="30.0" dy="15.00px"> U</tspan><tspan font-family="Helvetica"  font-weight="bold"  font-size="24.0" dy="9.00px">X</tspan><tspan font-family="Helvetica"  font-weight="bold"  font-size="30.0" dy="-9.00px"> / U</tspan><tspan font-family="Helvetica"  font-weight="bold"  font-size="24.0" dy="9.00px">X</tspan><tspan font-family="Helvetica"  font-weight="bold"  dy="-24.00px">T</tspan><tspan font-family="Helvetica"  font-weight="bold"  font-size="30.0" dy="15.00px"> U</tspan><tspan font-family="Helvetica"  font-weight="bold"  font-size="24.0" dy="9.00px">Y</tspan><tspan font-family="Helvetica"  font-weight="bold"  font-size="30.0" dy="-9.00px"> (%) | n=160, d=1000, k=202 | semi X=42, A=60000</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M233.99,226.79 L239.61,226.79  '/>	<g transform="translate(226.99,230.04)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >20</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M233.99,304.02 L239.61,304.02  '/>	<g transform="translate(226.99,307.27)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >40</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M233.99,381.24 L239.61,381.24  '/>	<g transform="translate(226.99,384.49)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >60</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M233.99,458.46 L239.61,458.46  '/>	<g transform="translate(226.99,461.71)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >80</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M233.99,535.69 L239.61,535.69  '/>	<g transform="translate(226.99,538.94)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >100</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M233.99,612.91 L239.61,612.91  '/>	<g transform="translate(226.99,616.16)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >120</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M233.99,690.14 L239.61,690.14  '/>	<g transform="translate(226.99,693.39)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >140</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M299.04,765.43 L299.04,759.81  '/>	<g transform="translate(299.04,783.68)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >20</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M365.75,765.43 L365.75,759.81  '/>	<g transform="translate(365.75,783.68)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >40</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M432.47,765.43 L432.47,759.81  '/>	<g transform="translate(432.47,783.68)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >60</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M499.19,765.43 L499.19,759.81  '/>	<g transform="translate(499.19,783.68)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >80</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M565.90,765.43 L565.90,759.81  '/>	<g transform="translate(565.90,783.68)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >100</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M632.62,765.43 L632.62,759.81  '/>	<g transform="translate(632.62,783.68)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >120</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M699.33,765.43 L699.33,759.81  '/>	<g transform="translate(699.33,783.68)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >140</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M233.99,151.50 L233.99,765.43 L764.38,765.43 L764.38,151.50 L233.99,151.50 Z  '/></g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+	<g id="gnuplot_plot_1a" ><title>'-'</title>
+<g fill="none" color="white" stroke="rgb(  0,   0,   0)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+<image x='233.99' y='151.50' width='530.39' height='613.93' preserveAspectRatio='none' xlink:href='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJ8AAACfCAIAAABoeZy3AAAABmJLR0QA/wD/AP+gvaeTAAADR0lEQVR4nO3RvXXcQAxF4Sc24EjVOFJRjhSrLhWkDjZyYFterbhLDjkY/My9CYAM53xPP37++nh/E1Vs+Xh/e3559X6DTFokAVy15c8AuGTL5wZwvZbrA+BiLTc3wJW61RXAhVrRFcBVWtcVwCW6qyuA8/dIVwAnb0NXAGduW1cAp22XrgDO2V5dAZywBl0BnK02XQGcqmZdAZynI7oCOEkHdQVwho7rCuDwndIVwLE7qyuAA9dBVwBHrY+uAA5ZN10BHK+eugI4WJ11BXCk+usK4DCZ6ArgGFnpCuAAGeoKYO9sdQWwa+a6AtivEboC2KlBugLYo3G6Anh4Q3UF8NhG6wrggTnoCuBR+egK4CG56Qpg+zx1BbBxzroC2DJ/XQFsVghdAWxTFF0BbFAgXQHcu1i6Arhr4XQFcL8i6grgTgXVFcA9iqsrgE8XWlcAnyu6rgA+UQJdAXy0HLoC+FBpdAVwe5l0BXBjyXQFcEv5dAXw7lLqCuB9ZdUVwDtKrCuAt8qtK4Afll5XAN+vgq4AvlMRXQG8Vh1dAfytUroC+GvVdAXwVQV1BfC/auoKYEmFdQVwbV1ND1xcV3MD19fVxMBT6GpW4Fl0NSXwRLqaD3guXU0GPJ2uZgKeUVfTAE+qqzmA59XVBMBT66o68Oy6Kg2MrlQXGN2/lQRG93/1gNH9UjFgdG+rBIzuSmWA0V2vBjC6dysAjO6jsgOju1FqYHS3ywuM7q6SAqO7t4zA6DaUDhjdtnIBo9tcImB0j5QFGN2DpQBG93jxgdE9VXBgdM8WGRjdDoUFRrdPMYHR7VZAYHR7Fg0Y3c6FAka3f3GA0TUpCDC6VkUARtcwd2B0bfMFRtc8R2B0R+QFjO6gXIDRHdd4YHSHNhgY3dGNBEbXoWHA6Po0BhhdtwYAo+uZNTC6zpkCo+ufHTC6ITICRjdKFsDoBqo7MLqx6guMbrg6AqMbsV7A6AatCzC6cTsPjG7oTgKjG70zwOgm6DAwujk6Boxumg4Ao5upVmB0k9UEjG6+9gOjm7KdwOhmbQ8wuonbBEY3d4+B0U3fA2B0K3QPGN0irQKjW6fvwOiW6gYY3WpdA6NbsE/gp8vl4v0MmfT88vob5D7e+anNZBAAAAAASUVORK5CYII='/>
+</g>
+	</g>
+<g fill="none" color="white" stroke="rgb(148,   0, 211)" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="black" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M233.99,151.50 L233.99,765.43 L764.38,765.43 L764.38,151.50 L233.99,151.50 Z  '/>	<g transform="translate(196.81,458.47) rotate(270.00)" stroke="none" fill="rgb(0,0,0)" font-family="Helvetica" font-size="11.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >Componente i</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(499.18,806.51)" stroke="none" fill="rgb(0,0,0)" font-family="Helvetica" font-size="11.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >Componente j</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<g stroke='none' shape-rendering='crispEdges'>
+		<polygon fill = 'rgb(250, 250, 250)' points = '777.64,765.43 804.15,765.43 804.15,760.63 777.64,760.63 '/>
+		<polygon fill = 'rgb(248, 249, 249)' points = '777.64,760.64 804.15,760.64 804.15,755.83 777.64,755.83 '/>
+		<polygon fill = 'rgb(245, 247, 249)' points = '777.64,755.84 804.15,755.84 804.15,751.04 777.64,751.04 '/>
+		<polygon fill = 'rgb(243, 246, 248)' points = '777.64,751.05 804.15,751.05 804.15,746.24 777.64,746.24 '/>
+		<polygon fill = 'rgb(241, 245, 247)' points = '777.64,746.25 804.15,746.25 804.15,741.44 777.64,741.44 '/>
+		<polygon fill = 'rgb(238, 244, 247)' points = '777.64,741.45 804.15,741.45 804.15,736.65 777.64,736.65 '/>
+		<polygon fill = 'rgb(236, 242, 246)' points = '777.64,736.66 804.15,736.66 804.15,731.85 777.64,731.85 '/>
+		<polygon fill = 'rgb(234, 241, 245)' points = '777.64,731.86 804.15,731.86 804.15,727.05 777.64,727.05 '/>
+		<polygon fill = 'rgb(231, 240, 245)' points = '777.64,727.06 804.15,727.06 804.15,722.26 777.64,722.26 '/>
+		<polygon fill = 'rgb(229, 239, 244)' points = '777.64,722.27 804.15,722.27 804.15,717.46 777.64,717.46 '/>
+		<polygon fill = 'rgb(227, 238, 244)' points = '777.64,717.47 804.15,717.47 804.15,712.67 777.64,712.67 '/>
+		<polygon fill = 'rgb(224, 236, 243)' points = '777.64,712.68 804.15,712.68 804.15,707.87 777.64,707.87 '/>
+		<polygon fill = 'rgb(222, 235, 242)' points = '777.64,707.88 804.15,707.88 804.15,703.07 777.64,703.07 '/>
+		<polygon fill = 'rgb(220, 234, 242)' points = '777.64,703.08 804.15,703.08 804.15,698.28 777.64,698.28 '/>
+		<polygon fill = 'rgb(218, 233, 241)' points = '777.64,698.29 804.15,698.29 804.15,693.48 777.64,693.48 '/>
+		<polygon fill = 'rgb(215, 231, 240)' points = '777.64,693.49 804.15,693.49 804.15,688.68 777.64,688.68 '/>
+		<polygon fill = 'rgb(213, 230, 240)' points = '777.64,688.69 804.15,688.69 804.15,683.89 777.64,683.89 '/>
+		<polygon fill = 'rgb(211, 229, 239)' points = '777.64,683.90 804.15,683.90 804.15,679.09 777.64,679.09 '/>
+		<polygon fill = 'rgb(208, 228, 238)' points = '777.64,679.10 804.15,679.10 804.15,674.29 777.64,674.29 '/>
+		<polygon fill = 'rgb(206, 226, 238)' points = '777.64,674.30 804.15,674.30 804.15,669.50 777.64,669.50 '/>
+		<polygon fill = 'rgb(204, 225, 237)' points = '777.64,669.51 804.15,669.51 804.15,664.70 777.64,664.70 '/>
+		<polygon fill = 'rgb(201, 224, 237)' points = '777.64,664.71 804.15,664.71 804.15,659.91 777.64,659.91 '/>
+		<polygon fill = 'rgb(199, 223, 236)' points = '777.64,659.92 804.15,659.92 804.15,655.11 777.64,655.11 '/>
+		<polygon fill = 'rgb(197, 221, 235)' points = '777.64,655.12 804.15,655.12 804.15,650.31 777.64,650.31 '/>
+		<polygon fill = 'rgb(194, 220, 235)' points = '777.64,650.32 804.15,650.32 804.15,645.52 777.64,645.52 '/>
+		<polygon fill = 'rgb(192, 219, 234)' points = '777.64,645.53 804.15,645.53 804.15,640.72 777.64,640.72 '/>
+		<polygon fill = 'rgb(190, 218, 233)' points = '777.64,640.73 804.15,640.73 804.15,635.92 777.64,635.92 '/>
+		<polygon fill = 'rgb(188, 217, 233)' points = '777.64,635.93 804.15,635.93 804.15,631.13 777.64,631.13 '/>
+		<polygon fill = 'rgb(185, 215, 232)' points = '777.64,631.14 804.15,631.14 804.15,626.33 777.64,626.33 '/>
+		<polygon fill = 'rgb(183, 214, 231)' points = '777.64,626.34 804.15,626.34 804.15,621.54 777.64,621.54 '/>
+		<polygon fill = 'rgb(181, 213, 231)' points = '777.64,621.55 804.15,621.55 804.15,616.74 777.64,616.74 '/>
+		<polygon fill = 'rgb(178, 212, 230)' points = '777.64,616.75 804.15,616.75 804.15,611.94 777.64,611.94 '/>
+		<polygon fill = 'rgb(176, 210, 229)' points = '777.64,611.95 804.15,611.95 804.15,607.15 777.64,607.15 '/>
+		<polygon fill = 'rgb(174, 209, 229)' points = '777.64,607.16 804.15,607.16 804.15,602.35 777.64,602.35 '/>
+		<polygon fill = 'rgb(171, 208, 228)' points = '777.64,602.36 804.15,602.36 804.15,597.55 777.64,597.55 '/>
+		<polygon fill = 'rgb(169, 207, 228)' points = '777.64,597.56 804.15,597.56 804.15,592.76 777.64,592.76 '/>
+		<polygon fill = 'rgb(167, 205, 227)' points = '777.64,592.77 804.15,592.77 804.15,587.96 777.64,587.96 '/>
+		<polygon fill = 'rgb(164, 204, 226)' points = '777.64,587.97 804.15,587.97 804.15,583.16 777.64,583.16 '/>
+		<polygon fill = 'rgb(162, 203, 226)' points = '777.64,583.17 804.15,583.17 804.15,578.37 777.64,578.37 '/>
+		<polygon fill = 'rgb(160, 202, 225)' points = '777.64,578.38 804.15,578.38 804.15,573.57 777.64,573.57 '/>
+		<polygon fill = 'rgb(157, 200, 224)' points = '777.64,573.58 804.15,573.58 804.15,568.78 777.64,568.78 '/>
+		<polygon fill = 'rgb(155, 199, 224)' points = '777.64,568.79 804.15,568.79 804.15,563.98 777.64,563.98 '/>
+		<polygon fill = 'rgb(153, 198, 223)' points = '777.64,563.99 804.15,563.99 804.15,559.18 777.64,559.18 '/>
+		<polygon fill = 'rgb(151, 197, 222)' points = '777.64,559.19 804.15,559.19 804.15,554.39 777.64,554.39 '/>
+		<polygon fill = 'rgb(148, 196, 222)' points = '777.64,554.40 804.15,554.40 804.15,549.59 777.64,549.59 '/>
+		<polygon fill = 'rgb(146, 194, 221)' points = '777.64,549.60 804.15,549.60 804.15,544.79 777.64,544.79 '/>
+		<polygon fill = 'rgb(144, 193, 221)' points = '777.64,544.80 804.15,544.80 804.15,540.00 777.64,540.00 '/>
+		<polygon fill = 'rgb(141, 192, 220)' points = '777.64,540.01 804.15,540.01 804.15,535.20 777.64,535.20 '/>
+		<polygon fill = 'rgb(139, 191, 219)' points = '777.64,535.21 804.15,535.21 804.15,530.40 777.64,530.40 '/>
+		<polygon fill = 'rgb(137, 189, 219)' points = '777.64,530.41 804.15,530.41 804.15,525.61 777.64,525.61 '/>
+		<polygon fill = 'rgb(134, 188, 218)' points = '777.64,525.62 804.15,525.62 804.15,520.81 777.64,520.81 '/>
+		<polygon fill = 'rgb(132, 187, 217)' points = '777.64,520.82 804.15,520.82 804.15,516.02 777.64,516.02 '/>
+		<polygon fill = 'rgb(130, 186, 217)' points = '777.64,516.03 804.15,516.03 804.15,511.22 777.64,511.22 '/>
+		<polygon fill = 'rgb(127, 184, 216)' points = '777.64,511.23 804.15,511.23 804.15,506.42 777.64,506.42 '/>
+		<polygon fill = 'rgb(125, 183, 215)' points = '777.64,506.43 804.15,506.43 804.15,501.63 777.64,501.63 '/>
+		<polygon fill = 'rgb(123, 182, 215)' points = '777.64,501.64 804.15,501.64 804.15,496.83 777.64,496.83 '/>
+		<polygon fill = 'rgb(120, 181, 214)' points = '777.64,496.84 804.15,496.84 804.15,492.03 777.64,492.03 '/>
+		<polygon fill = 'rgb(118, 179, 214)' points = '777.64,492.04 804.15,492.04 804.15,487.24 777.64,487.24 '/>
+		<polygon fill = 'rgb(116, 178, 213)' points = '777.64,487.25 804.15,487.25 804.15,482.44 777.64,482.44 '/>
+		<polygon fill = 'rgb(114, 177, 212)' points = '777.64,482.45 804.15,482.45 804.15,477.65 777.64,477.65 '/>
+		<polygon fill = 'rgb(111, 176, 212)' points = '777.64,477.66 804.15,477.66 804.15,472.85 777.64,472.85 '/>
+		<polygon fill = 'rgb(109, 175, 211)' points = '777.64,472.86 804.15,472.86 804.15,468.05 777.64,468.05 '/>
+		<polygon fill = 'rgb(107, 173, 210)' points = '777.64,468.06 804.15,468.06 804.15,463.26 777.64,463.26 '/>
+		<polygon fill = 'rgb(104, 172, 210)' points = '777.64,463.27 804.15,463.27 804.15,458.46 777.64,458.46 '/>
+		<polygon fill = 'rgb(102, 171, 209)' points = '777.64,458.47 804.15,458.47 804.15,453.66 777.64,453.66 '/>
+		<polygon fill = 'rgb(101, 169, 208)' points = '777.64,453.67 804.15,453.67 804.15,448.87 777.64,448.87 '/>
+		<polygon fill = 'rgb( 99, 167, 206)' points = '777.64,448.88 804.15,448.88 804.15,444.07 777.64,444.07 '/>
+		<polygon fill = 'rgb( 98, 166, 205)' points = '777.64,444.08 804.15,444.08 804.15,439.27 777.64,439.27 '/>
+		<polygon fill = 'rgb( 97, 164, 203)' points = '777.64,439.28 804.15,439.28 804.15,434.48 777.64,434.48 '/>
+		<polygon fill = 'rgb( 95, 162, 202)' points = '777.64,434.49 804.15,434.49 804.15,429.68 777.64,429.68 '/>
+		<polygon fill = 'rgb( 94, 160, 200)' points = '777.64,429.69 804.15,429.69 804.15,424.89 777.64,424.89 '/>
+		<polygon fill = 'rgb( 93, 159, 199)' points = '777.64,424.90 804.15,424.90 804.15,420.09 777.64,420.09 '/>
+		<polygon fill = 'rgb( 91, 157, 198)' points = '777.64,420.10 804.15,420.10 804.15,415.29 777.64,415.29 '/>
+		<polygon fill = 'rgb( 90, 155, 196)' points = '777.64,415.30 804.15,415.30 804.15,410.50 777.64,410.50 '/>
+		<polygon fill = 'rgb( 88, 153, 195)' points = '777.64,410.51 804.15,410.51 804.15,405.70 777.64,405.70 '/>
+		<polygon fill = 'rgb( 87, 152, 193)' points = '777.64,405.71 804.15,405.71 804.15,400.90 777.64,400.90 '/>
+		<polygon fill = 'rgb( 86, 150, 192)' points = '777.64,400.91 804.15,400.91 804.15,396.11 777.64,396.11 '/>
+		<polygon fill = 'rgb( 84, 148, 190)' points = '777.64,396.12 804.15,396.12 804.15,391.31 777.64,391.31 '/>
+		<polygon fill = 'rgb( 83, 146, 189)' points = '777.64,391.32 804.15,391.32 804.15,386.52 777.64,386.52 '/>
+		<polygon fill = 'rgb( 82, 145, 188)' points = '777.64,386.53 804.15,386.53 804.15,381.72 777.64,381.72 '/>
+		<polygon fill = 'rgb( 80, 143, 186)' points = '777.64,381.73 804.15,381.73 804.15,376.92 777.64,376.92 '/>
+		<polygon fill = 'rgb( 79, 141, 185)' points = '777.64,376.93 804.15,376.93 804.15,372.13 777.64,372.13 '/>
+		<polygon fill = 'rgb( 78, 139, 183)' points = '777.64,372.14 804.15,372.14 804.15,367.33 777.64,367.33 '/>
+		<polygon fill = 'rgb( 76, 138, 182)' points = '777.64,367.34 804.15,367.34 804.15,362.53 777.64,362.53 '/>
+		<polygon fill = 'rgb( 75, 136, 180)' points = '777.64,362.54 804.15,362.54 804.15,357.74 777.64,357.74 '/>
+		<polygon fill = 'rgb( 74, 134, 179)' points = '777.64,357.75 804.15,357.75 804.15,352.94 777.64,352.94 '/>
+		<polygon fill = 'rgb( 72, 132, 178)' points = '777.64,352.95 804.15,352.95 804.15,348.14 777.64,348.14 '/>
+		<polygon fill = 'rgb( 71, 131, 176)' points = '777.64,348.15 804.15,348.15 804.15,343.35 777.64,343.35 '/>
+		<polygon fill = 'rgb( 69, 129, 175)' points = '777.64,343.36 804.15,343.36 804.15,338.55 777.64,338.55 '/>
+		<polygon fill = 'rgb( 68, 127, 173)' points = '777.64,338.56 804.15,338.56 804.15,333.76 777.64,333.76 '/>
+		<polygon fill = 'rgb( 67, 125, 172)' points = '777.64,333.77 804.15,333.77 804.15,328.96 777.64,328.96 '/>
+		<polygon fill = 'rgb( 65, 124, 170)' points = '777.64,328.97 804.15,328.97 804.15,324.16 777.64,324.16 '/>
+		<polygon fill = 'rgb( 64, 122, 169)' points = '777.64,324.17 804.15,324.17 804.15,319.37 777.64,319.37 '/>
+		<polygon fill = 'rgb( 63, 120, 168)' points = '777.64,319.38 804.15,319.38 804.15,314.57 777.64,314.57 '/>
+		<polygon fill = 'rgb( 61, 118, 166)' points = '777.64,314.58 804.15,314.58 804.15,309.77 777.64,309.77 '/>
+		<polygon fill = 'rgb( 60, 117, 165)' points = '777.64,309.78 804.15,309.78 804.15,304.98 777.64,304.98 '/>
+		<polygon fill = 'rgb( 59, 115, 163)' points = '777.64,304.99 804.15,304.99 804.15,300.18 777.64,300.18 '/>
+		<polygon fill = 'rgb( 57, 113, 162)' points = '777.64,300.19 804.15,300.19 804.15,295.38 777.64,295.38 '/>
+		<polygon fill = 'rgb( 56, 111, 160)' points = '777.64,295.39 804.15,295.39 804.15,290.59 777.64,290.59 '/>
+		<polygon fill = 'rgb( 55, 109, 159)' points = '777.64,290.60 804.15,290.60 804.15,285.79 777.64,285.79 '/>
+		<polygon fill = 'rgb( 53, 108, 157)' points = '777.64,285.80 804.15,285.80 804.15,281.00 777.64,281.00 '/>
+		<polygon fill = 'rgb( 52, 106, 156)' points = '777.64,281.01 804.15,281.01 804.15,276.20 777.64,276.20 '/>
+		<polygon fill = 'rgb( 51, 104, 155)' points = '777.64,276.21 804.15,276.21 804.15,271.40 777.64,271.40 '/>
+		<polygon fill = 'rgb( 49, 102, 153)' points = '777.64,271.41 804.15,271.41 804.15,266.61 777.64,266.61 '/>
+		<polygon fill = 'rgb( 48, 101, 152)' points = '777.64,266.62 804.15,266.62 804.15,261.81 777.64,261.81 '/>
+		<polygon fill = 'rgb( 46,  99, 150)' points = '777.64,261.82 804.15,261.82 804.15,257.01 777.64,257.01 '/>
+		<polygon fill = 'rgb( 45,  97, 149)' points = '777.64,257.02 804.15,257.02 804.15,252.22 777.64,252.22 '/>
+		<polygon fill = 'rgb( 44,  95, 147)' points = '777.64,252.23 804.15,252.23 804.15,247.42 777.64,247.42 '/>
+		<polygon fill = 'rgb( 42,  94, 146)' points = '777.64,247.43 804.15,247.43 804.15,242.63 777.64,242.63 '/>
+		<polygon fill = 'rgb( 41,  92, 145)' points = '777.64,242.64 804.15,242.64 804.15,237.83 777.64,237.83 '/>
+		<polygon fill = 'rgb( 40,  90, 143)' points = '777.64,237.84 804.15,237.84 804.15,233.03 777.64,233.03 '/>
+		<polygon fill = 'rgb( 38,  88, 142)' points = '777.64,233.04 804.15,233.04 804.15,228.24 777.64,228.24 '/>
+		<polygon fill = 'rgb( 37,  87, 140)' points = '777.64,228.25 804.15,228.25 804.15,223.44 777.64,223.44 '/>
+		<polygon fill = 'rgb( 36,  85, 139)' points = '777.64,223.45 804.15,223.45 804.15,218.64 777.64,218.64 '/>
+		<polygon fill = 'rgb( 34,  83, 137)' points = '777.64,218.65 804.15,218.65 804.15,213.85 777.64,213.85 '/>
+		<polygon fill = 'rgb( 33,  81, 136)' points = '777.64,213.86 804.15,213.86 804.15,209.05 777.64,209.05 '/>
+		<polygon fill = 'rgb( 32,  80, 135)' points = '777.64,209.06 804.15,209.06 804.15,204.25 777.64,204.25 '/>
+		<polygon fill = 'rgb( 30,  78, 133)' points = '777.64,204.26 804.15,204.26 804.15,199.46 777.64,199.46 '/>
+		<polygon fill = 'rgb( 29,  76, 132)' points = '777.64,199.47 804.15,199.47 804.15,194.66 777.64,194.66 '/>
+		<polygon fill = 'rgb( 27,  74, 130)' points = '777.64,194.67 804.15,194.67 804.15,189.87 777.64,189.87 '/>
+		<polygon fill = 'rgb( 26,  73, 129)' points = '777.64,189.88 804.15,189.88 804.15,185.07 777.64,185.07 '/>
+		<polygon fill = 'rgb( 25,  71, 127)' points = '777.64,185.08 804.15,185.08 804.15,180.27 777.64,180.27 '/>
+		<polygon fill = 'rgb( 23,  69, 126)' points = '777.64,180.28 804.15,180.28 804.15,175.48 777.64,175.48 '/>
+		<polygon fill = 'rgb( 22,  67, 124)' points = '777.64,175.49 804.15,175.49 804.15,170.68 777.64,170.68 '/>
+		<polygon fill = 'rgb( 21,  66, 123)' points = '777.64,170.69 804.15,170.69 804.15,165.88 777.64,165.88 '/>
+		<polygon fill = 'rgb( 19,  64, 122)' points = '777.64,165.89 804.15,165.89 804.15,161.09 777.64,161.09 '/>
+		<polygon fill = 'rgb( 18,  62, 120)' points = '777.64,161.10 804.15,161.10 804.15,156.29 777.64,156.29 '/>
+		<polygon fill = 'rgb( 17,  60, 119)' points = '777.64,156.30 804.15,156.30 804.15,151.50 777.64,151.50 '/>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M777.64,765.43 L804.15,765.43 L804.15,151.50 L777.64,151.50 L777.64,765.43 Z  '/></g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M804.15,765.43 L798.53,765.43  '/>	<g transform="translate(811.15,768.68)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="start">
+		<text><tspan font-family="Helvetica" >0</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M804.15,642.65 L798.53,642.65  '/>	<g transform="translate(811.15,645.90)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="start">
+		<text><tspan font-family="Helvetica" >20</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M804.15,519.86 L798.53,519.86  '/>	<g transform="translate(811.15,523.11)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="start">
+		<text><tspan font-family="Helvetica" >40</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M804.15,397.08 L798.53,397.08  '/>	<g transform="translate(811.15,400.33)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="start">
+		<text><tspan font-family="Helvetica" >60</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M804.15,274.29 L798.53,274.29  '/>	<g transform="translate(811.15,277.54)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="start">
+		<text><tspan font-family="Helvetica" >80</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M804.15,151.50 L798.53,151.50  '/>	<g transform="translate(811.15,154.75)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="start">
+		<text><tspan font-family="Helvetica" >100</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(499.18,131.08)" stroke="none" fill="rgb(0,0,0)" font-family="Helvetica" font-size="11.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica"  font-weight="bold" >Prima - X</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1026.61,226.79 L1032.23,226.79  '/>	<g transform="translate(1019.61,230.04)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >20</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1026.61,304.02 L1032.23,304.02  '/>	<g transform="translate(1019.61,307.27)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >40</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1026.61,381.24 L1032.23,381.24  '/>	<g transform="translate(1019.61,384.49)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >60</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1026.61,458.46 L1032.23,458.46  '/>	<g transform="translate(1019.61,461.71)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >80</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1026.61,535.69 L1032.23,535.69  '/>	<g transform="translate(1019.61,538.94)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >100</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1026.61,612.91 L1032.23,612.91  '/>	<g transform="translate(1019.61,616.16)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >120</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1026.61,690.14 L1032.23,690.14  '/>	<g transform="translate(1019.61,693.39)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >140</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1091.66,765.43 L1091.66,759.81  '/>	<g transform="translate(1091.66,783.68)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >20</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1158.37,765.43 L1158.37,759.81  '/>	<g transform="translate(1158.37,783.68)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >40</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1225.09,765.43 L1225.09,759.81  '/>	<g transform="translate(1225.09,783.68)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >60</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1291.80,765.43 L1291.80,759.81  '/>	<g transform="translate(1291.80,783.68)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >80</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1358.51,765.43 L1358.51,759.81  '/>	<g transform="translate(1358.51,783.68)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >100</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1425.23,765.43 L1425.23,759.81  '/>	<g transform="translate(1425.23,783.68)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >120</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1491.94,765.43 L1491.94,759.81  '/>	<g transform="translate(1491.94,783.68)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >140</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1026.61,151.50 L1026.61,765.43 L1556.99,765.43 L1556.99,151.50 L1026.61,151.50 Z  '/></g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+	<g id="gnuplot_plot_1b" ><title>'-'</title>
+<g fill="none" color="white" stroke="rgb(  0,   0,   0)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+<image x='1026.61' y='151.50' width='530.38' height='613.93' preserveAspectRatio='none' xlink:href='data:image/png;base64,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'/>
+</g>
+	</g>
+<g fill="none" color="white" stroke="rgb(148,   0, 211)" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="black" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1026.61,151.50 L1026.61,765.43 L1556.99,765.43 L1556.99,151.50 L1026.61,151.50 Z  '/>	<g transform="translate(989.43,458.47) rotate(270.00)" stroke="none" fill="rgb(0,0,0)" font-family="Helvetica" font-size="11.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >Componente i</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(1291.80,806.51)" stroke="none" fill="rgb(0,0,0)" font-family="Helvetica" font-size="11.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >Componente j</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<g stroke='none' shape-rendering='crispEdges'>
+		<polygon fill = 'rgb(250, 250, 250)' points = '1570.25,765.43 1596.76,765.43 1596.76,760.63 1570.25,760.63 '/>
+		<polygon fill = 'rgb(248, 249, 249)' points = '1570.25,760.64 1596.76,760.64 1596.76,755.83 1570.25,755.83 '/>
+		<polygon fill = 'rgb(245, 247, 249)' points = '1570.25,755.84 1596.76,755.84 1596.76,751.04 1570.25,751.04 '/>
+		<polygon fill = 'rgb(243, 246, 248)' points = '1570.25,751.05 1596.76,751.05 1596.76,746.24 1570.25,746.24 '/>
+		<polygon fill = 'rgb(241, 245, 247)' points = '1570.25,746.25 1596.76,746.25 1596.76,741.44 1570.25,741.44 '/>
+		<polygon fill = 'rgb(238, 244, 247)' points = '1570.25,741.45 1596.76,741.45 1596.76,736.65 1570.25,736.65 '/>
+		<polygon fill = 'rgb(236, 242, 246)' points = '1570.25,736.66 1596.76,736.66 1596.76,731.85 1570.25,731.85 '/>
+		<polygon fill = 'rgb(234, 241, 245)' points = '1570.25,731.86 1596.76,731.86 1596.76,727.05 1570.25,727.05 '/>
+		<polygon fill = 'rgb(231, 240, 245)' points = '1570.25,727.06 1596.76,727.06 1596.76,722.26 1570.25,722.26 '/>
+		<polygon fill = 'rgb(229, 239, 244)' points = '1570.25,722.27 1596.76,722.27 1596.76,717.46 1570.25,717.46 '/>
+		<polygon fill = 'rgb(227, 238, 244)' points = '1570.25,717.47 1596.76,717.47 1596.76,712.67 1570.25,712.67 '/>
+		<polygon fill = 'rgb(224, 236, 243)' points = '1570.25,712.68 1596.76,712.68 1596.76,707.87 1570.25,707.87 '/>
+		<polygon fill = 'rgb(222, 235, 242)' points = '1570.25,707.88 1596.76,707.88 1596.76,703.07 1570.25,703.07 '/>
+		<polygon fill = 'rgb(220, 234, 242)' points = '1570.25,703.08 1596.76,703.08 1596.76,698.28 1570.25,698.28 '/>
+		<polygon fill = 'rgb(218, 233, 241)' points = '1570.25,698.29 1596.76,698.29 1596.76,693.48 1570.25,693.48 '/>
+		<polygon fill = 'rgb(215, 231, 240)' points = '1570.25,693.49 1596.76,693.49 1596.76,688.68 1570.25,688.68 '/>
+		<polygon fill = 'rgb(213, 230, 240)' points = '1570.25,688.69 1596.76,688.69 1596.76,683.89 1570.25,683.89 '/>
+		<polygon fill = 'rgb(211, 229, 239)' points = '1570.25,683.90 1596.76,683.90 1596.76,679.09 1570.25,679.09 '/>
+		<polygon fill = 'rgb(208, 228, 238)' points = '1570.25,679.10 1596.76,679.10 1596.76,674.29 1570.25,674.29 '/>
+		<polygon fill = 'rgb(206, 226, 238)' points = '1570.25,674.30 1596.76,674.30 1596.76,669.50 1570.25,669.50 '/>
+		<polygon fill = 'rgb(204, 225, 237)' points = '1570.25,669.51 1596.76,669.51 1596.76,664.70 1570.25,664.70 '/>
+		<polygon fill = 'rgb(201, 224, 237)' points = '1570.25,664.71 1596.76,664.71 1596.76,659.91 1570.25,659.91 '/>
+		<polygon fill = 'rgb(199, 223, 236)' points = '1570.25,659.92 1596.76,659.92 1596.76,655.11 1570.25,655.11 '/>
+		<polygon fill = 'rgb(197, 221, 235)' points = '1570.25,655.12 1596.76,655.12 1596.76,650.31 1570.25,650.31 '/>
+		<polygon fill = 'rgb(194, 220, 235)' points = '1570.25,650.32 1596.76,650.32 1596.76,645.52 1570.25,645.52 '/>
+		<polygon fill = 'rgb(192, 219, 234)' points = '1570.25,645.53 1596.76,645.53 1596.76,640.72 1570.25,640.72 '/>
+		<polygon fill = 'rgb(190, 218, 233)' points = '1570.25,640.73 1596.76,640.73 1596.76,635.92 1570.25,635.92 '/>
+		<polygon fill = 'rgb(188, 217, 233)' points = '1570.25,635.93 1596.76,635.93 1596.76,631.13 1570.25,631.13 '/>
+		<polygon fill = 'rgb(185, 215, 232)' points = '1570.25,631.14 1596.76,631.14 1596.76,626.33 1570.25,626.33 '/>
+		<polygon fill = 'rgb(183, 214, 231)' points = '1570.25,626.34 1596.76,626.34 1596.76,621.54 1570.25,621.54 '/>
+		<polygon fill = 'rgb(181, 213, 231)' points = '1570.25,621.55 1596.76,621.55 1596.76,616.74 1570.25,616.74 '/>
+		<polygon fill = 'rgb(178, 212, 230)' points = '1570.25,616.75 1596.76,616.75 1596.76,611.94 1570.25,611.94 '/>
+		<polygon fill = 'rgb(176, 210, 229)' points = '1570.25,611.95 1596.76,611.95 1596.76,607.15 1570.25,607.15 '/>
+		<polygon fill = 'rgb(174, 209, 229)' points = '1570.25,607.16 1596.76,607.16 1596.76,602.35 1570.25,602.35 '/>
+		<polygon fill = 'rgb(171, 208, 228)' points = '1570.25,602.36 1596.76,602.36 1596.76,597.55 1570.25,597.55 '/>
+		<polygon fill = 'rgb(169, 207, 228)' points = '1570.25,597.56 1596.76,597.56 1596.76,592.76 1570.25,592.76 '/>
+		<polygon fill = 'rgb(167, 205, 227)' points = '1570.25,592.77 1596.76,592.77 1596.76,587.96 1570.25,587.96 '/>
+		<polygon fill = 'rgb(164, 204, 226)' points = '1570.25,587.97 1596.76,587.97 1596.76,583.16 1570.25,583.16 '/>
+		<polygon fill = 'rgb(162, 203, 226)' points = '1570.25,583.17 1596.76,583.17 1596.76,578.37 1570.25,578.37 '/>
+		<polygon fill = 'rgb(160, 202, 225)' points = '1570.25,578.38 1596.76,578.38 1596.76,573.57 1570.25,573.57 '/>
+		<polygon fill = 'rgb(157, 200, 224)' points = '1570.25,573.58 1596.76,573.58 1596.76,568.78 1570.25,568.78 '/>
+		<polygon fill = 'rgb(155, 199, 224)' points = '1570.25,568.79 1596.76,568.79 1596.76,563.98 1570.25,563.98 '/>
+		<polygon fill = 'rgb(153, 198, 223)' points = '1570.25,563.99 1596.76,563.99 1596.76,559.18 1570.25,559.18 '/>
+		<polygon fill = 'rgb(151, 197, 222)' points = '1570.25,559.19 1596.76,559.19 1596.76,554.39 1570.25,554.39 '/>
+		<polygon fill = 'rgb(148, 196, 222)' points = '1570.25,554.40 1596.76,554.40 1596.76,549.59 1570.25,549.59 '/>
+		<polygon fill = 'rgb(146, 194, 221)' points = '1570.25,549.60 1596.76,549.60 1596.76,544.79 1570.25,544.79 '/>
+		<polygon fill = 'rgb(144, 193, 221)' points = '1570.25,544.80 1596.76,544.80 1596.76,540.00 1570.25,540.00 '/>
+		<polygon fill = 'rgb(141, 192, 220)' points = '1570.25,540.01 1596.76,540.01 1596.76,535.20 1570.25,535.20 '/>
+		<polygon fill = 'rgb(139, 191, 219)' points = '1570.25,535.21 1596.76,535.21 1596.76,530.40 1570.25,530.40 '/>
+		<polygon fill = 'rgb(137, 189, 219)' points = '1570.25,530.41 1596.76,530.41 1596.76,525.61 1570.25,525.61 '/>
+		<polygon fill = 'rgb(134, 188, 218)' points = '1570.25,525.62 1596.76,525.62 1596.76,520.81 1570.25,520.81 '/>
+		<polygon fill = 'rgb(132, 187, 217)' points = '1570.25,520.82 1596.76,520.82 1596.76,516.02 1570.25,516.02 '/>
+		<polygon fill = 'rgb(130, 186, 217)' points = '1570.25,516.03 1596.76,516.03 1596.76,511.22 1570.25,511.22 '/>
+		<polygon fill = 'rgb(127, 184, 216)' points = '1570.25,511.23 1596.76,511.23 1596.76,506.42 1570.25,506.42 '/>
+		<polygon fill = 'rgb(125, 183, 215)' points = '1570.25,506.43 1596.76,506.43 1596.76,501.63 1570.25,501.63 '/>
+		<polygon fill = 'rgb(123, 182, 215)' points = '1570.25,501.64 1596.76,501.64 1596.76,496.83 1570.25,496.83 '/>
+		<polygon fill = 'rgb(120, 181, 214)' points = '1570.25,496.84 1596.76,496.84 1596.76,492.03 1570.25,492.03 '/>
+		<polygon fill = 'rgb(118, 179, 214)' points = '1570.25,492.04 1596.76,492.04 1596.76,487.24 1570.25,487.24 '/>
+		<polygon fill = 'rgb(116, 178, 213)' points = '1570.25,487.25 1596.76,487.25 1596.76,482.44 1570.25,482.44 '/>
+		<polygon fill = 'rgb(114, 177, 212)' points = '1570.25,482.45 1596.76,482.45 1596.76,477.65 1570.25,477.65 '/>
+		<polygon fill = 'rgb(111, 176, 212)' points = '1570.25,477.66 1596.76,477.66 1596.76,472.85 1570.25,472.85 '/>
+		<polygon fill = 'rgb(109, 175, 211)' points = '1570.25,472.86 1596.76,472.86 1596.76,468.05 1570.25,468.05 '/>
+		<polygon fill = 'rgb(107, 173, 210)' points = '1570.25,468.06 1596.76,468.06 1596.76,463.26 1570.25,463.26 '/>
+		<polygon fill = 'rgb(104, 172, 210)' points = '1570.25,463.27 1596.76,463.27 1596.76,458.46 1570.25,458.46 '/>
+		<polygon fill = 'rgb(102, 171, 209)' points = '1570.25,458.47 1596.76,458.47 1596.76,453.66 1570.25,453.66 '/>
+		<polygon fill = 'rgb(101, 169, 208)' points = '1570.25,453.67 1596.76,453.67 1596.76,448.87 1570.25,448.87 '/>
+		<polygon fill = 'rgb( 99, 167, 206)' points = '1570.25,448.88 1596.76,448.88 1596.76,444.07 1570.25,444.07 '/>
+		<polygon fill = 'rgb( 98, 166, 205)' points = '1570.25,444.08 1596.76,444.08 1596.76,439.27 1570.25,439.27 '/>
+		<polygon fill = 'rgb( 97, 164, 203)' points = '1570.25,439.28 1596.76,439.28 1596.76,434.48 1570.25,434.48 '/>
+		<polygon fill = 'rgb( 95, 162, 202)' points = '1570.25,434.49 1596.76,434.49 1596.76,429.68 1570.25,429.68 '/>
+		<polygon fill = 'rgb( 94, 160, 200)' points = '1570.25,429.69 1596.76,429.69 1596.76,424.89 1570.25,424.89 '/>
+		<polygon fill = 'rgb( 93, 159, 199)' points = '1570.25,424.90 1596.76,424.90 1596.76,420.09 1570.25,420.09 '/>
+		<polygon fill = 'rgb( 91, 157, 198)' points = '1570.25,420.10 1596.76,420.10 1596.76,415.29 1570.25,415.29 '/>
+		<polygon fill = 'rgb( 90, 155, 196)' points = '1570.25,415.30 1596.76,415.30 1596.76,410.50 1570.25,410.50 '/>
+		<polygon fill = 'rgb( 88, 153, 195)' points = '1570.25,410.51 1596.76,410.51 1596.76,405.70 1570.25,405.70 '/>
+		<polygon fill = 'rgb( 87, 152, 193)' points = '1570.25,405.71 1596.76,405.71 1596.76,400.90 1570.25,400.90 '/>
+		<polygon fill = 'rgb( 86, 150, 192)' points = '1570.25,400.91 1596.76,400.91 1596.76,396.11 1570.25,396.11 '/>
+		<polygon fill = 'rgb( 84, 148, 190)' points = '1570.25,396.12 1596.76,396.12 1596.76,391.31 1570.25,391.31 '/>
+		<polygon fill = 'rgb( 83, 146, 189)' points = '1570.25,391.32 1596.76,391.32 1596.76,386.52 1570.25,386.52 '/>
+		<polygon fill = 'rgb( 82, 145, 188)' points = '1570.25,386.53 1596.76,386.53 1596.76,381.72 1570.25,381.72 '/>
+		<polygon fill = 'rgb( 80, 143, 186)' points = '1570.25,381.73 1596.76,381.73 1596.76,376.92 1570.25,376.92 '/>
+		<polygon fill = 'rgb( 79, 141, 185)' points = '1570.25,376.93 1596.76,376.93 1596.76,372.13 1570.25,372.13 '/>
+		<polygon fill = 'rgb( 78, 139, 183)' points = '1570.25,372.14 1596.76,372.14 1596.76,367.33 1570.25,367.33 '/>
+		<polygon fill = 'rgb( 76, 138, 182)' points = '1570.25,367.34 1596.76,367.34 1596.76,362.53 1570.25,362.53 '/>
+		<polygon fill = 'rgb( 75, 136, 180)' points = '1570.25,362.54 1596.76,362.54 1596.76,357.74 1570.25,357.74 '/>
+		<polygon fill = 'rgb( 74, 134, 179)' points = '1570.25,357.75 1596.76,357.75 1596.76,352.94 1570.25,352.94 '/>
+		<polygon fill = 'rgb( 72, 132, 178)' points = '1570.25,352.95 1596.76,352.95 1596.76,348.14 1570.25,348.14 '/>
+		<polygon fill = 'rgb( 71, 131, 176)' points = '1570.25,348.15 1596.76,348.15 1596.76,343.35 1570.25,343.35 '/>
+		<polygon fill = 'rgb( 69, 129, 175)' points = '1570.25,343.36 1596.76,343.36 1596.76,338.55 1570.25,338.55 '/>
+		<polygon fill = 'rgb( 68, 127, 173)' points = '1570.25,338.56 1596.76,338.56 1596.76,333.76 1570.25,333.76 '/>
+		<polygon fill = 'rgb( 67, 125, 172)' points = '1570.25,333.77 1596.76,333.77 1596.76,328.96 1570.25,328.96 '/>
+		<polygon fill = 'rgb( 65, 124, 170)' points = '1570.25,328.97 1596.76,328.97 1596.76,324.16 1570.25,324.16 '/>
+		<polygon fill = 'rgb( 64, 122, 169)' points = '1570.25,324.17 1596.76,324.17 1596.76,319.37 1570.25,319.37 '/>
+		<polygon fill = 'rgb( 63, 120, 168)' points = '1570.25,319.38 1596.76,319.38 1596.76,314.57 1570.25,314.57 '/>
+		<polygon fill = 'rgb( 61, 118, 166)' points = '1570.25,314.58 1596.76,314.58 1596.76,309.77 1570.25,309.77 '/>
+		<polygon fill = 'rgb( 60, 117, 165)' points = '1570.25,309.78 1596.76,309.78 1596.76,304.98 1570.25,304.98 '/>
+		<polygon fill = 'rgb( 59, 115, 163)' points = '1570.25,304.99 1596.76,304.99 1596.76,300.18 1570.25,300.18 '/>
+		<polygon fill = 'rgb( 57, 113, 162)' points = '1570.25,300.19 1596.76,300.19 1596.76,295.38 1570.25,295.38 '/>
+		<polygon fill = 'rgb( 56, 111, 160)' points = '1570.25,295.39 1596.76,295.39 1596.76,290.59 1570.25,290.59 '/>
+		<polygon fill = 'rgb( 55, 109, 159)' points = '1570.25,290.60 1596.76,290.60 1596.76,285.79 1570.25,285.79 '/>
+		<polygon fill = 'rgb( 53, 108, 157)' points = '1570.25,285.80 1596.76,285.80 1596.76,281.00 1570.25,281.00 '/>
+		<polygon fill = 'rgb( 52, 106, 156)' points = '1570.25,281.01 1596.76,281.01 1596.76,276.20 1570.25,276.20 '/>
+		<polygon fill = 'rgb( 51, 104, 155)' points = '1570.25,276.21 1596.76,276.21 1596.76,271.40 1570.25,271.40 '/>
+		<polygon fill = 'rgb( 49, 102, 153)' points = '1570.25,271.41 1596.76,271.41 1596.76,266.61 1570.25,266.61 '/>
+		<polygon fill = 'rgb( 48, 101, 152)' points = '1570.25,266.62 1596.76,266.62 1596.76,261.81 1570.25,261.81 '/>
+		<polygon fill = 'rgb( 46,  99, 150)' points = '1570.25,261.82 1596.76,261.82 1596.76,257.01 1570.25,257.01 '/>
+		<polygon fill = 'rgb( 45,  97, 149)' points = '1570.25,257.02 1596.76,257.02 1596.76,252.22 1570.25,252.22 '/>
+		<polygon fill = 'rgb( 44,  95, 147)' points = '1570.25,252.23 1596.76,252.23 1596.76,247.42 1570.25,247.42 '/>
+		<polygon fill = 'rgb( 42,  94, 146)' points = '1570.25,247.43 1596.76,247.43 1596.76,242.63 1570.25,242.63 '/>
+		<polygon fill = 'rgb( 41,  92, 145)' points = '1570.25,242.64 1596.76,242.64 1596.76,237.83 1570.25,237.83 '/>
+		<polygon fill = 'rgb( 40,  90, 143)' points = '1570.25,237.84 1596.76,237.84 1596.76,233.03 1570.25,233.03 '/>
+		<polygon fill = 'rgb( 38,  88, 142)' points = '1570.25,233.04 1596.76,233.04 1596.76,228.24 1570.25,228.24 '/>
+		<polygon fill = 'rgb( 37,  87, 140)' points = '1570.25,228.25 1596.76,228.25 1596.76,223.44 1570.25,223.44 '/>
+		<polygon fill = 'rgb( 36,  85, 139)' points = '1570.25,223.45 1596.76,223.45 1596.76,218.64 1570.25,218.64 '/>
+		<polygon fill = 'rgb( 34,  83, 137)' points = '1570.25,218.65 1596.76,218.65 1596.76,213.85 1570.25,213.85 '/>
+		<polygon fill = 'rgb( 33,  81, 136)' points = '1570.25,213.86 1596.76,213.86 1596.76,209.05 1570.25,209.05 '/>
+		<polygon fill = 'rgb( 32,  80, 135)' points = '1570.25,209.06 1596.76,209.06 1596.76,204.25 1570.25,204.25 '/>
+		<polygon fill = 'rgb( 30,  78, 133)' points = '1570.25,204.26 1596.76,204.26 1596.76,199.46 1570.25,199.46 '/>
+		<polygon fill = 'rgb( 29,  76, 132)' points = '1570.25,199.47 1596.76,199.47 1596.76,194.66 1570.25,194.66 '/>
+		<polygon fill = 'rgb( 27,  74, 130)' points = '1570.25,194.67 1596.76,194.67 1596.76,189.87 1570.25,189.87 '/>
+		<polygon fill = 'rgb( 26,  73, 129)' points = '1570.25,189.88 1596.76,189.88 1596.76,185.07 1570.25,185.07 '/>
+		<polygon fill = 'rgb( 25,  71, 127)' points = '1570.25,185.08 1596.76,185.08 1596.76,180.27 1570.25,180.27 '/>
+		<polygon fill = 'rgb( 23,  69, 126)' points = '1570.25,180.28 1596.76,180.28 1596.76,175.48 1570.25,175.48 '/>
+		<polygon fill = 'rgb( 22,  67, 124)' points = '1570.25,175.49 1596.76,175.49 1596.76,170.68 1570.25,170.68 '/>
+		<polygon fill = 'rgb( 21,  66, 123)' points = '1570.25,170.69 1596.76,170.69 1596.76,165.88 1570.25,165.88 '/>
+		<polygon fill = 'rgb( 19,  64, 122)' points = '1570.25,165.89 1596.76,165.89 1596.76,161.09 1570.25,161.09 '/>
+		<polygon fill = 'rgb( 18,  62, 120)' points = '1570.25,161.10 1596.76,161.10 1596.76,156.29 1570.25,156.29 '/>
+		<polygon fill = 'rgb( 17,  60, 119)' points = '1570.25,156.30 1596.76,156.30 1596.76,151.50 1570.25,151.50 '/>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1570.25,765.43 L1596.76,765.43 L1596.76,151.50 L1570.25,151.50 L1570.25,765.43 Z  '/></g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1596.76,765.43 L1591.14,765.43  '/>	<g transform="translate(1603.76,768.68)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="start">
+		<text><tspan font-family="Helvetica" >0</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1596.76,642.65 L1591.14,642.65  '/>	<g transform="translate(1603.76,645.90)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="start">
+		<text><tspan font-family="Helvetica" >20</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1596.76,519.86 L1591.14,519.86  '/>	<g transform="translate(1603.76,523.11)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="start">
+		<text><tspan font-family="Helvetica" >40</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1596.76,397.08 L1591.14,397.08  '/>	<g transform="translate(1603.76,400.33)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="start">
+		<text><tspan font-family="Helvetica" >60</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1596.76,274.29 L1591.14,274.29  '/>	<g transform="translate(1603.76,277.54)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="start">
+		<text><tspan font-family="Helvetica" >80</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1596.76,151.50 L1591.14,151.50  '/>	<g transform="translate(1603.76,154.75)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="10.00"  text-anchor="start">
+		<text><tspan font-family="Helvetica" >100</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(1291.80,131.08)" stroke="none" fill="rgb(0,0,0)" font-family="Helvetica" font-size="11.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica"  font-weight="bold" >Dopo - Y</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+</g>
+</svg>
+

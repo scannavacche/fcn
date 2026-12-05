@@ -249,7 +249,7 @@
       "id": "Tesi_JL",
       "title": "Tesi su Lemma Johnson-Lindenstrauss",
       "layout": "program_list",
-      "rows": 14,
+      "rows": 16,
       "columns": 1,
       "items": [
         {
@@ -310,6 +310,12 @@
           "key": 10,
           "label": "Benchmark PCA diretta e JL+PCA al crescere di d",
           "action": "PCA_JL_BENCH",
+          "enabled": true
+        },
+        {
+          "key": 11,
+          "label": "Controllo su valori e vettori singolari",
+          "action": "PCA_JL_COSINE",
           "enabled": true
         }
       ]

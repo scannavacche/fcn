@@ -719,7 +719,10 @@ namespace {
     // e l'energia totale dei dati centrati. Richiede almeno quattro punti
     // e rango almeno due dopo la centratura.
     // Nella voce 10 serve alla classificazione, fuori dal benchmark SVD.
-    static JLCL_PCA2 JLCL_pca2_gram(const Mat& X)
+    static JLCL_PCA2 JLCL_pca2_gram(
+        const Mat& X, 
+        Mat* centered_gram = nullptr, 
+        Mat* left_vectors = nullptr)
     {
         const std::size_t n=X.size();
         if (n<4 || X.front().empty())
@@ -749,7 +752,10 @@ namespace {
                 if (i==j) result.energia+=dot;
             }
         if (!(result.energia>0.0))
-            throw std::runtime_error("JLCL_pca2_gram: energia nulla");
+             throw std::runtime_error("JLCL_pca2_gram: energia nulla");
+        // Jacobi sovrascrive G. Conserva la Gram solo su richiesta.
+        Mat original_gram;
+        if (centered_gram) original_gram = G;
         Mat V(n,Vec(n,0.0));
         for (std::size_t i=0;i<n;++i) V[i][i]=1.0;
 
@@ -806,6 +812,19 @@ namespace {
         for (std::size_t i=0;i<n;++i)
             result.score.push_back({result.sigma1*V[i][order[0]],
                                     result.sigma2*V[i][order[1]]});
+        if (left_vectors) {
+            // Le colonne del nucleo non rappresentano direzioni PCA dei dati.
+            const double tolerance = n * std::numeric_limits<double>::epsilon() * l1;
+            const auto rank = std::count_if(order.begin(), order.end(), [&](std::size_t j) {
+                return G[j][j] > tolerance;
+            });
+            left_vectors->assign(n, Vec(static_cast<std::size_t>(rank)));
+            for (std::size_t j = 0; j < static_cast<std::size_t>(rank); ++j)
+                for (std::size_t i = 0; i < n; ++i)
+                    (*left_vectors)[i][j] = V[i][order[j]];
+        }
+        if (centered_gram) *centered_gram = std::move(original_gram);
+
         return result;
     }
 
@@ -6949,6 +6968,268 @@ namespace {
         }
     }
 
+    void JL_Cosine_PCA() {
+        // Caso di riferimento del §11.6, con lo stesso ordine delle osservazioni.
+        constexpr int n = 160, d = 1000, k = 202;
+        constexpr int seed_X = 42;
+        constexpr unsigned seed_A = 60000;
+        const std::string settings = "n=160, d=1000, k=202 | semi X=42, A=60000";
+
+        clear_screen();
+        try {
+            const Mat X = genera_cluster(n, d, seed_X).first;
+            const Mat A = matrix_random_jl(k, d, JLMatrixDistribution::Gaussian, seed_A, 3);
+            const Mat Y = matrix_prodotto_matrix(X, matrix_trasposta(A));
+
+            Mat gram_X, gram_Y, U_X, U_Y;
+            const auto pca_X = JLCL_pca2_gram(X, &gram_X, &U_X);
+            const auto pca_Y = JLCL_pca2_gram(Y, &gram_Y, &U_Y);
+
+            const auto cosine_gram = [](const Mat& gram) {
+                Vec norms;
+                norms.reserve(gram.size());
+                for (std::size_t i = 0; i < gram.size(); ++i) {
+                    if (!(gram[i][i] > 0.0))
+                        throw std::runtime_error("Coseno indefinito: osservazione centrata nulla");
+                    norms.push_back(std::sqrt(gram[i][i]));
+                }
+                Mat cosine = gram;
+                for (std::size_t i = 0; i < gram.size(); ++i) {
+                    for (std::size_t j = 0; j < gram.size(); ++j) {
+                        cosine[i][j] = std::clamp(
+                            gram[i][j] / (norms[i] * norms[j]), -1.0, 1.0);
+                    }
+                }
+                return cosine;
+            };
+
+            // Riga = vettore singolare sinistro di X, colonna = quello di Y.
+            const auto squared_overlap_pct = [](const Mat& left, const Mat& right) {
+                Mat overlap = matrix_prodotto_matrix(matrix_trasposta(left), right);
+                for (auto& row : overlap) {
+                    for (double& value : row)
+                        value = std::clamp(100.0 * value * value, 0.0, 100.0);
+                }
+                return overlap;
+            };
+
+            const Mat reference = squared_overlap_pct(U_X, U_X);
+            const Mat overlap = squared_overlap_pct(U_X, U_Y);
+            const Vec& pc2_X = overlap[1];
+            Vec pc2_Y;
+            pc2_Y.reserve(overlap.size());
+            for (const auto& row : overlap) pc2_Y.push_back(row[1]);
+
+            const auto max_index = [](const Vec& values) {
+                return std::distance(values.begin(), std::max_element(values.begin(), values.end()));
+            };
+            const auto peak_Y = max_index(pc2_X);
+            const auto peak_X = max_index(pc2_Y);
+            const auto tail_pct = [](const Vec& values, std::size_t first) {
+                double sum = 0.0;
+                for (std::size_t i = first; i < values.size(); ++i) sum += values[i];
+                return sum;
+            };
+
+            const jl_files::Store files{"data"};
+            const auto output = files.begin_run("direzioni_pca", "JL_COSINE_PCA");
+            std::cout << "EXP-11 - " << settings << '\n'
+                      << "Directory run: " << output.directory().string() << '\n';
+
+            matrix_export_csv(overlap, output.result_path("sovrapposizioni_pct.csv").string());
+            auto summary = output.open_new("summary.csv");
+            summary.imbue(std::locale::classic());
+            summary << std::setprecision(17)
+                    << "n,d,k,seed_X,seed_A,rank_X,rank_Y,sigma2_X,sigma2_Y,"
+                       "pc1_overlap_pct,pc2_overlap_pct,"
+                       "max_Y_for_X2,max_Y_for_X2_pct,X2_beyond_Y6_pct,"
+                       "max_X_for_Y2,max_X_for_Y2_pct,Y2_beyond_X24_pct\n"
+                    << n << ',' << d << ',' << k << ',' << seed_X << ',' << seed_A << ','
+                    << U_X.front().size() << ',' << U_Y.front().size() << ','
+                    << pca_X.sigma2 << ',' << pca_Y.sigma2 << ','
+                    << overlap[0][0] << ',' << overlap[1][1] << ','
+                    << peak_Y + 1 << ','
+                    << pc2_X[peak_Y] << ',' << tail_pct(pc2_X, 6) << ','
+                    << peak_X + 1 << ','
+                    << pc2_Y[peak_X] << ',' << tail_pct(pc2_Y, 24) << '\n';
+            summary.close();
+            if (!summary) throw std::runtime_error("Scrittura summary.csv fallita");
+
+            const Mat diverging{{0.18, 0.35, 0.66}, {0.98, 0.98, 0.98}, {0.70, 0.16, 0.17}};
+            // const Mat sequential{{0.98, 0.98, 0.98}, {0.40, 0.67, 0.82}, {0.06, 0.23, 0.46}};
+            const Mat iride{
+                {0.18, 0.12, 0.56}, // indaco
+                {0.10, 0.32, 0.90}, // blu
+                {0.00, 0.74, 0.96}, // ciano
+                {0.09, 0.69, 0.28}, // verde
+                {1.00, 0.88, 0.04}, // giallo
+                {0.99, 0.44, 0.03}, // arancione
+                {0.82, 0.06, 0.07}  // rosso
+            };
+
+            /*  versione con scala da 0 a 100
+            
+            // p è la quota quadratica in percentuale. La curva vale zero in p=0.
+            const auto overlap_color = [](double p) {
+                return std::log1p(p / 0.1) / std::log(10.0);
+            };
+            const auto map_overlap_colors = [&](Mat values) {
+                for (auto& row : values)
+                    for (double& value : row)
+                        value = overlap_color(value);
+                return values;
+            };
+            */
+
+            //   versione con scala da 0 a max% (escluso PC1-PC1)
+            //   Dal confronto X-Y escludiamo solo PC1-X / PC1-Y per fissare il rosso.
+            double overlap_max = 0.0;
+            for (std::size_t i = 0; i < overlap.size(); ++i)
+                for (std::size_t j = i == 0 ? 1 : 0; j < overlap[i].size(); ++j)
+                    overlap_max = std::max(overlap_max, overlap[i][j]);
+            if (!(overlap_max > 0.0))
+                throw std::runtime_error("Scala delle sovrapposizioni vuota");
+
+            // Campiona l'iride con una legge logaritmica. I dati e la barra sono in percentuale.
+            constexpr std::size_t palette_intervals = 512;
+            constexpr double color_scale_pct = 0.1;
+            const double log_max = std::log1p(overlap_max / color_scale_pct);
+            const double iride_last = static_cast<double>(iride.size() - 1);
+            Mat overlap_palette(palette_intervals + 1, Vec(3));
+            for (std::size_t i = 0; i <= palette_intervals; ++i) {
+                const double p = overlap_max * static_cast<double>(i) / palette_intervals;
+                const double position = iride_last * std::log1p(p / color_scale_pct) / log_max;
+                const auto left = std::min(static_cast<std::size_t>(position), iride.size() - 2);
+                const double mix = position - static_cast<double>(left);
+                for (std::size_t c = 0; c < 3; ++c)
+                    overlap_palette[i][c] = (1.0 - mix) * iride[left][c] + mix * iride[left + 1][c];
+            }
+            std::ostringstream overlap_legend;
+            overlap_legend.imbue(std::locale::classic());
+            overlap_legend << "Quota (%) - rosso da "
+                           << std::fixed << std::setprecision(2) << overlap_max << "%";
+
+            const auto make_pair = [&](
+                const std::string& title, 
+                const Mat& before, 
+                const Mat& after,
+                const Mat& palette, 
+                double lower, 
+                double upper,
+                bool compare_bases = false) {
+                    auto fig = matplot_table_init(
+                        true, 
+                        "EXP-11 - " + title, 
+                        title + " | " + settings,
+                        compare_bases ? 2 : 1, 2);
+                    const std::string quantity = compare_bases ? "Componente" : "Osservazione";
+                    for (std::size_t tile = 0; tile < 2; ++tile) {
+                        auto ax = fig->nexttile(tile);
+                        ax->imagesc(tile == 0 ? before : after);
+                        if (compare_bases)
+                            ax->title(tile == 0 ? "Base originale con se stessa" : "Base originale con base dopo JL");
+                        else
+                            ax->title(tile == 0 ? "Prima - X" : "Dopo - Y");
+                        ax->xlabel(quantity + (compare_bases ? (tile == 0 ? " j di X" : " j di Y") : " j"));
+                        ax->ylabel(quantity + (compare_bases ? " i di X" : " i"));
+                        ax->font_size(14.0f);
+                        ax->colormap(palette);
+                        ax->color_box(true);
+                        ax->color_box_range(lower, upper);
+                        /* versione 0-100
+                        if (compare_bases) {
+                            ax->cbticks({0.0, overlap_color(0.1), overlap_color(1.0),
+                                        overlap_color(10.0), overlap_color(100.0)});
+                            ax->cbticklabels({"0%", "0,1%", "1%", "10%", "100%"});
+                        */
+                        if (compare_bases) ax->cblabel(overlap_legend.str());
+
+                    }
+                    return fig;
+                };
+
+            const auto save_and_draw = [&](const figure_handle& fig, const std::string& basename) {
+
+                const auto path = output.result_path(basename);
+                if (!fig->save(path.string()) || !std::filesystem::exists(path) ||
+                    std::filesystem::file_size(path) == 0)
+                    throw std::runtime_error("Esportazione Matplot++ fallita: " + path.string());
+                fig->draw();
+            };
+
+            const auto gram_fig = make_pair("Gram delle osservazioni centrate", gram_X, gram_Y,
+                                            diverging, -300.0, 300.0);
+            save_and_draw(gram_fig, "gram_osservazioni.svg");
+            const auto cosine_fig = make_pair("Coseni fra osservazioni centrate",
+                                              cosine_gram(gram_X), cosine_gram(gram_Y),
+                                              diverging, -1.0, 1.0);
+            save_and_draw(cosine_fig, "coseni_osservazioni.svg");
+
+            /*  scala colori lineare
+            const auto overlap_fig = make_pair(
+                "Sovrapposizione delle direzioni PCA (%)", 
+                reference, 
+                overlap,
+                // sequential,
+                iride, 
+                0.0, 
+                100.0, 
+                true);
+            */
+           
+           /*   scala colori logaritmica 0-100
+            const auto overlap_fig = make_pair(
+                "Sovrapposizioni PCA - scala dei colori logaritmica",
+                map_overlap_colors(reference), 
+                map_overlap_colors(overlap),
+                iride,
+                0.0, 
+                overlap_color(100.0), 
+                true);
+            */
+
+            //  scala colori logaritmica 0-Max% (escluso PC1-PC1)
+            const auto overlap_fig = make_pair(
+                "Sovrapposizioni PCA - colori logaritmici",
+                reference, 
+                overlap, 
+                overlap_palette,
+                0.0, 
+                overlap_max, 
+                true);
+
+            const double pc2_limit = 5.0 * std::ceil(std::max(pc2_X[peak_Y], pc2_Y[peak_X]) / 5.0);
+            const auto profile = [&](
+                std::size_t tile, 
+                const Vec& values, 
+                const std::string& title,
+                const std::string& x_label) 
+            {
+                auto ax = overlap_fig->nexttile(tile);
+                ax->bar(values);
+                ax->title(title);
+                ax->xlabel(x_label);
+                ax->ylabel("Quota quadratica (%)");
+                ax->font_size(14.0f);
+                ax->xlim({0.5, static_cast<double>(values.size()) + 0.5});
+                ax->ylim({0.0, pc2_limit});
+            };
+            profile(2, pc2_X, "PC2 di X nella base di Y | max PC " + std::to_string(peak_Y + 1),
+                    "Componente di Y");
+            profile(3, pc2_Y, "PC2 di Y nella base di X | max PC " + std::to_string(peak_X + 1),
+                    "Componente di X");
+            save_and_draw(overlap_fig, "sovrapposizioni_pca.svg");
+
+            std::cout << "sigma2 X/Y: " << pca_X.sigma2 << " / " << pca_Y.sigma2 << '\n'
+                      << "Sovrapposizione PC2: " << overlap[1][1] << "%\n"
+                      << "CSV e tre figure SVG esportati.\n";
+            fcn_form::wait_report();
+        } catch (const std::exception& e) {
+            std::cerr << "EXP-11: " << e.what() << '\n';
+            fcn_form::wait_report();
+        }
+    }
+
     void sandbox() {
             SandboxParams params{};
             while (sandbox_form::prompt(params)) {
@@ -7006,9 +7287,10 @@ namespace {
             {"JL_K_C_d",        JL_stima_coeff_d},      // form ok
             {"PCA_JL",          JL_effetto_PCA},        //straight
             {"PCA_JL_MC",       JL_effetto_PCA_MC},     //straight
-            {"PCA_JL_K_MC",     JL_effetto_PCA_K_MC},   //straight
-            {"PCA_JL_CLASS",    JL_classificazione_PCA},//straight
+            {"PCA_JL_K_MC",     JL_effetto_PCA_K_MC},   // form ok
+            {"PCA_JL_CLASS",    JL_classificazione_PCA},// form ok
             {"PCA_JL_BENCH",    JL_benchmark_PCA},      // form ok
+            {"PCA_JL_COSINE",   JL_Cosine_PCA},         //straight 
             {"sandbox",         sandbox}
             };
         }
