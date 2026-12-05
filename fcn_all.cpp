@@ -7275,6 +7275,168 @@ namespace {
         }
     }
 
+    void JL_Nearest_PCA() {
+        // EXP-07: confronta i vicini in X e Y. Il pilota usa le distanze
+        // euclidee quadratiche direttamente nei due spazi.
+        constexpr int n = 160, d = 1000, seed_X = 42;
+        constexpr unsigned seed_A_first = 60000, seed_A_count = 20;
+        constexpr double eps = 0.30;
+        constexpr int depths[] = {1, 5, 10};
+        // Classi del margine (b-a)/(b+a). L'ultima arriva a 1.
+        constexpr double limits[] = {0.01, 0.05, 0.10, 0.20, eps, 1.0};
+        constexpr std::size_t classes = sizeof(limits) / sizeof(limits[0]);
+
+        clear_screen();
+        try {
+            const Mat X = genera_cluster(n, d, seed_X).first;
+            const Mat Xt = matrix_trasposta(X);
+            const auto distances = [](const Mat& points) {
+                Mat D(points.size(), Vec(points.size(), 0.0));
+                for (std::size_t q = 0; q < points.size(); ++q)
+                    for (std::size_t j = q + 1; j < points.size(); ++j)
+                        D[q][j] = D[j][q] = vector_distanza2(points[q], points[j]);
+                return D;
+            };
+            const auto rank_neighbors = [](const Vec& row, int query) {
+                std::vector<int> order;
+                order.reserve(row.size() - 1);
+                for (int i = 0; i < static_cast<int>(row.size()); ++i)
+                    if (i != query) order.push_back(i);
+                std::sort(order.begin(), order.end(), [&](int a, int b) {
+                    if (row[a] == row[b]) return a < b;
+                    return row[a] < row[b];
+                });
+                return order;
+            };
+            const Mat dx = distances(X);
+            std::vector<std::vector<int>> original_order;
+            original_order.reserve(n);
+            for (int q = 0; q < n; ++q) original_order.push_back(rank_neighbors(dx[q], q));
+
+            const jl_files::Store files{"data"};
+            const auto run = files.begin_run("ordinamento_vicinati", "JL_NEAREST");
+            auto summary = run.open_new("summary.csv");
+            auto queries = run.open_new("queries.csv");
+            auto margins = run.open_new("margins.csv");
+            for (auto* out : {&summary, &queries, &margins}) {
+                out->imbue(std::locale::classic());
+                *out << std::fixed << std::setprecision(9);
+            }
+            const char* common = "run_id,n,d,k,seed_X,seed_A,eps,";
+            summary << common << "coppie,violazioni,distorsione_max,query_con_vicino_cambiato,"
+                              << "recall_1,recall_5,recall_10,confronti_ordine,inversioni,"
+                              << "inversioni_margine_oltre_eps\n";
+            queries << common << "query,vicino_X,vicino_JL,rango_JL_del_vicino_X,"
+                              << "margine_1_2_X,recall_1,recall_5,recall_10\n";
+            margins << common << "margine_inf_escluso,margine_sup_incluso,confronti_ordine,"
+                              << "inversioni,frazione_invertita\n";
+            constexpr std::size_t pairs = n * (n - 1) / 2;
+
+            std::cout << "EXP-07 | n=" << n << " d=" << d << " seed_X=" << seed_X
+                      << " | Gaussiana, semi A 60000-60019, eps=" << eps << '\n';
+            for (int k : {202, 413}) {
+                int seeds_ok = 0, changed_ok = 0;
+                for (unsigned seed_A = seed_A_first; seed_A < seed_A_first + seed_A_count; ++seed_A) {
+                    const Mat A = matrix_random_jl(k, d, JLMatrixDistribution::Gaussian, seed_A, 3);
+                    const Mat Y = matrix_trasposta(matrix_prodotto_matrix(A, Xt));
+                    const Mat dy = distances(Y);
+
+                    std::size_t violations = 0;
+                    double max_distortion = 0.0;
+                    for (int q = 0; q < n; ++q)
+                        for (int j = q + 1; j < n; ++j) {
+                            if (!(dx[q][j] > 0.0) || !std::isfinite(dx[q][j]) ||
+                                !std::isfinite(dy[q][j]))
+                                throw std::runtime_error("EXP-07: distanza non valida");
+                            const double distortion = std::abs(dy[q][j] / dx[q][j] - 1.0);
+                            max_distortion = std::max(max_distortion, distortion);
+                            violations += distortion > eps;
+                        }
+
+                    auto write_run = [&](std::ostream& out) -> std::ostream& {
+                        return out << run.id() << ',' << n << ',' << d << ',' << k << ','
+                                   << seed_X << ',' << seed_A << ',' << eps << ',';
+                    };
+                    int total_hits[3]{};
+                    std::size_t comparisons[classes]{}, inversions[classes]{};
+                    for (int q = 0; q < n; ++q) {
+                        const auto& original = original_order[q];
+                        const auto projected = rank_neighbors(dy[q], q);
+                        std::vector<int> projected_rank(n);
+                        for (std::size_t i = 0; i < projected.size(); ++i)
+                            projected_rank[projected[i]] = static_cast<int>(i + 1);
+
+                        const auto margin = [&](int near, int far) {
+                            const double a = dx[q][near], b = dx[q][far];
+                            return (b - a) / (b + a);
+                        };
+                        write_run(queries) << q << ',' << original.front() << ',' << projected.front()
+                                           << ',' << projected_rank[original.front()] << ','
+                                           << margin(original[0], original[1]);
+                        for (std::size_t i = 0; i < sizeof(depths) / sizeof(depths[0]); ++i) {
+                            const int K = depths[i];
+                            const int hits = static_cast<int>(std::count_if(
+                                original.begin(), original.begin() + K,
+                                [&](int j) { return projected_rank[j] <= K; }));
+                            total_hits[i] += hits;
+                            queries << ',' << static_cast<double>(hits) / K;
+                        }
+                        queries << '\n';
+
+                        // Una coppia di candidati per query. Gli ex aequo in X
+                        // non impongono un ordine. Un ex aequo in Y non e' un'inversione.
+                        for (std::size_t i = 0; i + 1 < original.size(); ++i)
+                            for (std::size_t j = i + 1; j < original.size(); ++j) {
+                                const int near = original[i], far = original[j];
+                                const double g = margin(near, far);
+                                if (g == 0.0) continue;
+                                const auto bin = std::lower_bound(limits, limits + classes, g) - limits;
+                                ++comparisons[bin];
+                                inversions[bin] += dy[q][near] > dy[q][far];
+                            }
+                    }
+
+                    std::size_t total_comparisons = 0, total_inversions = 0;
+                    for (std::size_t i = 0; i < classes; ++i) {
+                        total_comparisons += comparisons[i];
+                        total_inversions += inversions[i];
+                        write_run(margins) << (i == 0 ? 0.0 : limits[i - 1]) << ',' << limits[i] << ','
+                                           << comparisons[i] << ',' << inversions[i] << ',';
+                        if (comparisons[i] > 0)
+                            margins << static_cast<double>(inversions[i]) / comparisons[i];
+                        margins << '\n';
+                    }
+                    const int changed = n - total_hits[0];
+                    write_run(summary) << pairs << ',' << violations << ',' << max_distortion << ',' << changed;
+                    for (std::size_t i = 0; i < sizeof(depths) / sizeof(depths[0]); ++i)
+                        summary << ',' << static_cast<double>(total_hits[i]) / (n * depths[i]);
+                    summary << ',' << total_comparisons << ',' << total_inversions
+                            << ',' << inversions[classes - 1] << '\n';
+                    if (violations == 0) {
+                        ++seeds_ok;
+                        changed_ok += changed;
+                    }
+                }
+                std::cout << "k=" << k << " | semi senza violazioni: " << seeds_ok
+                          << '/' << seed_A_count;
+                if (seeds_ok > 0)
+                    std::cout << " | cambi di primo vicino: " << changed_ok
+                              << '/' << n * seeds_ok << " (query per seme)";
+                std::cout << '\n';
+            }
+            for (auto* out : {&summary, &queries, &margins}) {
+                out->close();
+                if (!*out) throw std::runtime_error("EXP-07: scrittura CSV fallita");
+            }
+            std::cout << "Directory run: " << run.directory().string()
+                      << "\nCSV: summary.csv, queries.csv, margins.csv\n";
+        } catch (const std::exception& e) {
+            std::cerr << "EXP-07: " << e.what() << '\n';
+        }
+        fcn_form::wait_report();
+    }
+    
+
     void sandbox() {
             SandboxParams params{};
             while (sandbox_form::prompt(params)) {
@@ -7336,6 +7498,7 @@ namespace {
             {"PCA_JL_CLASS",    JL_classificazione_PCA},// form ok
             {"PCA_JL_BENCH",    JL_benchmark_PCA},      // form ok
             {"PCA_JL_COSINE",   JL_Cosine_PCA},         //straight 
+            {"PCA_JL_NN",       JL_Nearest_PCA},        //straight 
             {"sandbox",         sandbox}
             };
         }

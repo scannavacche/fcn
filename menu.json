@@ -317,6 +317,12 @@
           "label": "Controllo su valori e vettori singolari",
           "action": "PCA_JL_COSINE",
           "enabled": true
+        },
+        {
+          "key": 12,
+          "label": "Controllo di vicinato",
+          "action": "PCA_JL_NN",
+          "enabled": true
         }
       ]
     },
