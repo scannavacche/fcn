@@ -6747,10 +6747,15 @@ namespace {
             double pca_x = 0.0, gen_a = 0.0, projection = 0.0, pca_y = 0.0;
             double total_jl() const { return gen_a + projection + pca_y; }
         };
+        struct MatrixRun {
+            std::vector<Sample> samples[2];
+            Mat quality_y;
+        };
         struct Quality {
             std::size_t pairs = 0, violations = 0;
             double max_delta = 0.0;
             int correct_x = 0, correct_y = 0;
+            double gap_y = 0.0;
         };
         // -------------------------------------------------------------
         // 2. Form e ciclo delle esecuzioni
@@ -6769,6 +6774,18 @@ namespace {
             // ---------------------------------------------------------
             // 3. Nuova run e intestazioni di CSV e report
             // ---------------------------------------------------------
+            const JLConfigCentroidi cfg{
+                p.modo_centroidi == 0 ? JLScalaCentroidi::Federico : JLScalaCentroidi::LeggeDiPotenza,
+                p.D_ref, p.d_ref, p.alfa
+            };
+            const bool federico = cfg.modo == JLScalaCentroidi::Federico;
+            const char* model = federico ? "Federico" : "LeggeDiPotenza";
+            auto write_model = [&](std::ostream& out) -> std::ostream& {
+                out << ',' << model << ',';
+                if (federico) return out << ",,";
+                return out << cfg.distanza_ref << ',' << cfg.d_ref << ',' << cfg.alfa;
+            };
+            const auto matrices = JL_coeff_selected_matrices(p.gaussian, p.rademacher, p.sparse_s);
             const auto run = files.begin_run("benchmark_pca_d", "PCA_JL_BENCH");
             auto trial = run.open_new("trial.csv");
             auto summary = run.open_new("summary.csv");
@@ -6785,19 +6802,19 @@ namespace {
             // modo: netto senza prodotti di verifica della bidiagonalizzazione,
             // lordo con quei prodotti inclusi nel tempo.
 
-            // trial.csv - una riga per d, modo e ripetizione
+            // trial.csv - una riga per d, distribuzione, modo e ripetizione
             //
             // ripetizione parte da 1. ordine indica quale ramo parte prima
             // (X_JL = diretto, JL_X = con proiezione).
             // I tempi sono in secondi: 
             //      PCA su X, 
             //      generazione A, 
-            //      proiezione Y = X A^t (trasposta e prodotto), 
+            //      proiezione Y = (A X^t)^t (entrambe le trasposte e il prodotto), 
             //      PCA su Y.
             //      tempo_JL_totale_s somma le ultime tre fasi. 
             // A d fisso le repliche misurano la stessa A.
 
-            // summary.csv - una riga per d e modo
+            // summary.csv - una riga per d, distribuzione e modo
             // 
             // ripetizioni conta i campioni delle due mediane in secondi.
             // speedup = mediana_PCA_X_s / mediana_JL_totale_s.
@@ -6808,17 +6825,20 @@ namespace {
             //
             // corretti_LOO_X e corretti_LOO_JL sono conteggi su n punti,
             // con leave-one-out sui centroidi, non sulla PCA.
-            // La qualita' si misura una volta per d sulla stessa coppia X,Y
+            // La qualita' si misura per d e distribuzione sugli stessi dati X,Y
             // e si riporta uguale nelle righe netto e lordo.
 
             //
             // intestazioni csv
             //
             const char* common = "run_id,n,d,k,delta_colonne,frazione_eliminata,eps,seed_X,seed_A,";
+            const char* model_columns = ",modello_centroidi,D_ref,d_ref,alfa";
             trial << common << "modo,ripetizione,ordine,tempo_PCA_X_s,tempo_A_s,tempo_proiezione_s,"
-                   "tempo_PCA_Y_s,tempo_JL_totale_s\n";
+                   "tempo_PCA_Y_s,tempo_JL_totale_s,distribuzione,sparse_s,prodotto" << model_columns << '\n';
             summary << common << "modo,ripetizioni,mediana_PCA_X_s,mediana_JL_totale_s,speedup,"
-                     "coppie,violazioni,delta_max,corretti_LOO_X,corretti_LOO_JL\n";
+                     "coppie,violazioni,delta_max,corretti_LOO_X,corretti_LOO_JL,"
+                     "distribuzione,sparse_s,prodotto,mediana_A_s,mediana_proiezione_s,mediana_PCA_Y_s"
+                    << model_columns << ",gap_assiale_X,gap_assiale_JL\n";
             // 
             // legge i valori dei parametri del form 
             //
@@ -6829,12 +6849,16 @@ namespace {
                       << "n=" << n << "  k=" << k << "  eps=" << eps
                       << "  seed_X=" << p.seed_X << "  seed_A=" << p.seed_A
                       << "  ripetizioni=" << p.repetitions << '\n'
-                      << "Dataset Federico (sigma=0.3). Stessa X nei due rami, rigenerata per ogni d.\n"
+                      << "Dataset " << model << " (sigma=0.3 per coordinata)";
+            if (!federico)
+                std::cout << " D_ref=" << cfg.distanza_ref << " d_ref=" << cfg.d_ref
+                          << " alfa=" << cfg.alfa;
+            std::cout << ". Stessa X nei due rami, rigenerata per ogni d.\n"
                       << "A generata a ogni ripetizione, con lo stesso seed a d fisso.\n"
                       << "JL totale = generazione A + proiezione + PCA. Qualita' fuori tempo.\n"
                       << "Cartella: " << run.directory().string() << "\n\n"
-                      << "    d    d-k   elim.%   modo     PCA X s   JL tot s   speedup"
-                         "   delta max     JL     LOO X / JL\n";
+                      << "    d    d-k   elim.%   matrice       modo     PCA X s   JL tot s   speedup"
+                         "   delta max     JL     LOO X / JL      Gap X / JL\n";
             //
             // loop sulla progressione del numero di colonne di origine d da d_min a d_max
             //
@@ -6842,14 +6866,9 @@ namespace {
                 // -----------------------------------------------------
                 // 4. Dataset comune ai due rami per il d corrente
                 // -----------------------------------------------------
-                // I dati non fanno parte del cronometro. Come nella voce 5,
-                // stesso generatore e seed, non prefissi annidati fra d diversi.
-                //
-                // usa genera_cluster originale 
-                // (std=0.3 e centroidi a distanza crescente con d)
-                // cioe' modello <Federico>
-                //
-                const auto [X, labels] = genera_cluster(n, d, p.seed_X); 
+                // Generazione fuori tempo, con seed riusato per ogni d.
+                // Si generano n punti direttamente, come nella campagna storica.
+                const auto [X, labels] = genera_cluster(n, d, p.seed_X, cfg);
                 const double eliminated = (d - k) / static_cast<double>(d);
                 auto row = [&](std::ostream& out) -> std::ostream& {
                     return out << run.id() << ',' << n << ',' << d << ',' << k << ','
@@ -6859,35 +6878,39 @@ namespace {
                 // -----------------------------------------------------
                 // 5. Tempi di PCA diretta e JL + PCA, per ripetizione
                 // -----------------------------------------------------
-                std::vector<Sample> samples[2];
-                for (auto& v : samples) v.reserve(p.repetitions);
-                Mat quality_y;
+                std::vector<MatrixRun> results(matrices.size());
+                for (auto& result : results)
+                    for (auto& samples : result.samples) samples.reserve(p.repetitions);
                 for (int rep = 0; rep < p.repetitions; ++rep) {
                     for (int turn = 0; turn < modes; ++turn) {
-                        // Con due modi alterniamo anche l'ordine netto/lordo.
                         const int mode = (turn + rep) % modes;
                         const bool gross = mode == 1;
                         const bool direct_first = rep % 2 == 0;
-                        Sample sample;
-                        auto direct = [&] {
-                            sample.pca_x = JL_PCA_spettro(X, gross, false).tempo_s;
-                        };
-                        auto projected = [&] {
+                        double pca_x = 0.0;
+                        if (direct_first)
+                            pca_x = JL_PCA_spettro(X, gross, false).tempo_s;
+                        // Ruota l'ordine delle distribuzioni fra repliche.
+                        for (std::size_t t = 0; t < matrices.size(); ++t) {
+                            const std::size_t m = (t + static_cast<std::size_t>(rep)) % matrices.size();
+                            const auto& matrix = matrices[m];
+                            auto& result = results[m];
                             const auto start = Clock::now();
-                            const Mat A = matrix_random_jl(k, d, JLMatrixDistribution::Gaussian,
-                                                          static_cast<unsigned>(p.seed_A), 3);
+                            const Mat A = matrix_random_jl(k, d, matrix.distribution,
+                                                          static_cast<unsigned>(p.seed_A), matrix.sparse_s);
                             const auto after_a = Clock::now();
-                            Mat Y = matrix_prodotto_matrix(X, matrix_trasposta(A));
+                            Mat Y = matrix_trasposta(matrix_prodotto_matrix(A, matrix_trasposta(X)));
                             const auto after_projection = Clock::now();
+                            Sample sample;
                             sample.gen_a = seconds(start, after_a);
                             sample.projection = seconds(after_a, after_projection);
                             sample.pca_y = JL_PCA_spettro(Y, gross, false).tempo_s;
                             if (!gross && rep == p.repetitions - 1)
-                                quality_y = std::move(Y);
-                        };
-                        if (direct_first) { direct(); projected(); }
-                        else { projected(); direct(); }
-                        samples[mode].push_back(sample);
+                                result.quality_y = std::move(Y);
+                            result.samples[mode].push_back(sample);
+                        }
+                        if (!direct_first)
+                            pca_x = JL_PCA_spettro(X, gross, false).tempo_s;
+                        for (auto& result : results) result.samples[mode].back().pca_x = pca_x;
                     }
                 }
                 // -----------------------------------------------------
@@ -6895,56 +6918,78 @@ namespace {
                 // -----------------------------------------------------
                 // Una sola verifica per d, sulle matrici misurate. Gram/Jacobi
                 // serve solo per gli score di classificazione, mai per i tempi.
-                Quality q;
-                for (int i = 0; i < n; ++i)
-                    for (int j = i + 1; j < n; ++j) {
-                        const double dx = vector_distanza2(X[i], X[j]);
-                        const double dy = vector_distanza2(quality_y[i], quality_y[j]);
-                        if (!(dx > 0.0) || !std::isfinite(dx) || !std::isfinite(dy))
-                            throw std::runtime_error("Benchmark JL: distanza non valida");
-                        const double delta = std::abs(dy / dx - 1.0);
-                        if (!std::isfinite(delta))
-                            throw std::runtime_error("Benchmark JL: distorsione non finita");
-                        q.max_delta = std::max(q.max_delta, delta);
-                        ++q.pairs;
-                        q.violations += delta > eps;
-                    }
                 const auto xp = JLCL_pca2_gram(X);
-                const auto yp = JLCL_pca2_gram(quality_y);
-                q.correct_x = n - JLCL_evaluate(xp.score, labels).loo_errors;
-                q.correct_y = n - JLCL_evaluate(yp.score, labels).loo_errors;
-                // -----------------------------------------------------
-                // 7. Risultati per d e modo: trial, mediane e report
-                // -----------------------------------------------------
-                for (int mode = 0; mode < modes; ++mode) {
-                    const char* name = mode == 0 ? "netto" : "lordo";
-                    std::vector<double> direct, projected;
-                    for (int i = 0; i < p.repetitions; ++i) {
-                        const auto& s = samples[mode][i];
-                        direct.push_back(s.pca_x);
-                        projected.push_back(s.total_jl());
-                        row(trial) << name << ',' << i+1 << ','
-                                   << (i % 2 == 0 ? "X_JL" : "JL_X") << ','
-                                   << s.pca_x << ',' << s.gen_a << ',' << s.projection << ','
-                                   << s.pca_y << ',' << s.total_jl() << '\n';
+                const auto class_x = JLCL_evaluate(xp.score, labels);
+                const int correct_x = n - class_x.loo_errors;
+                for (std::size_t m = 0; m < matrices.size(); ++m) {
+                    const auto& matrix = matrices[m];
+                    const auto& result = results[m];
+                    const Mat& quality_y = result.quality_y;
+                    Quality q;
+                    for (int i = 0; i < n; ++i)
+                        for (int j = i + 1; j < n; ++j) {
+                            const double dx = vector_distanza2(X[i], X[j]);
+                            const double dy = vector_distanza2(quality_y[i], quality_y[j]);
+                            if (!(dx > 0.0) || !std::isfinite(dx) || !std::isfinite(dy))
+                                throw std::runtime_error("Benchmark JL: distanza non valida");
+                            const double delta = std::abs(dy / dx - 1.0);
+                            if (!std::isfinite(delta))
+                                throw std::runtime_error("Benchmark JL: distorsione non finita");
+                            q.max_delta = std::max(q.max_delta, delta);
+                            ++q.pairs;
+                            q.violations += delta > eps;
+                        }
+                    const auto yp = JLCL_pca2_gram(quality_y);
+                    q.correct_x = correct_x;
+                    const auto class_y = JLCL_evaluate(yp.score, labels);
+                    q.correct_y = n - class_y.loo_errors;
+                    q.gap_y = class_y.signed_gap;
+                    // -----------------------------------------------------
+                    // 7. Risultati per d e modo: trial, mediane e report
+                    // -----------------------------------------------------
+                    for (int mode = 0; mode < modes; ++mode) {
+                        const char* name = mode == 0 ? "netto" : "lordo";
+                        std::vector<double> direct, projected, generation, projection, pca_y;
+                        for (int i = 0; i < p.repetitions; ++i) {
+                            const auto& s = result.samples[mode][i];
+                            direct.push_back(s.pca_x);
+                            projected.push_back(s.total_jl());
+                            generation.push_back(s.gen_a);
+                            projection.push_back(s.projection);
+                            pca_y.push_back(s.pca_y);
+                            row(trial) << name << ',' << i+1 << ','
+                                       << (i % 2 == 0 ? "X_JL" : "JL_X") << ','
+                                       << s.pca_x << ',' << s.gen_a << ',' << s.projection << ','
+                                       << s.pca_y << ',' << s.total_jl() << ','
+                                       << matrix.label << ',' << matrix.sparse_s << ",AXt";
+                            write_model(trial) << '\n';
+                        }
+                        const double tx = median(direct), ty = median(projected);
+                        row(summary) << name << ',' << p.repetitions << ',' << tx << ',' << ty << ',';
+                        if (ty > 0) summary << tx / ty;
+                        summary << ',' << q.pairs << ',' << q.violations << ',' << q.max_delta
+                                << ',' << q.correct_x << ',' << q.correct_y << ','
+                                << matrix.label << ',' << matrix.sparse_s << ",AXt,"
+                                << median(generation) << ',' << median(projection) << ','
+                                << median(pca_y);
+                        write_model(summary) << ',' << class_x.signed_gap << ',' << q.gap_y << '\n';
+                        std::cout << std::fixed << std::setprecision(3)
+                                  << std::setw(5) << d << std::setw(7) << d-k
+                                  << std::setw(9) << 100.0*eliminated
+                                  << "   " << std::left
+                                  << std::setw(13) << (std::string(matrix.label) +
+                                      (matrix.sparse_s > 0 ? " " + std::to_string(matrix.sparse_s) : ""))
+                                  << std::right << "   " << name << std::setprecision(6)
+                                  << std::setw(12) << tx << std::setw(11) << ty
+                                  << std::setprecision(3);
+                        if (ty > 0) std::cout << std::setw(9) << tx/ty << 'x';
+                        else std::cout << std::setw(10) << "--";
+                        std::cout << std::setw(12) << q.max_delta
+                                  << std::setw(7) << (q.violations ? "NO" : "OK")
+                                  << "     " << q.correct_x << '/' << n << " / "
+                                  << q.correct_y << '/' << n << "      "
+                                  << class_x.signed_gap << " / " << q.gap_y << '\n';
                     }
-                    const double tx = median(direct), ty = median(projected);
-                    row(summary) << name << ',' << p.repetitions << ',' << tx << ',' << ty << ',';
-                    if (ty > 0) summary << tx / ty;
-                    summary << ',' << q.pairs << ',' << q.violations << ',' << q.max_delta
-                            << ',' << q.correct_x << ',' << q.correct_y << '\n';
-                    std::cout << std::fixed << std::setprecision(3)
-                              << std::setw(5) << d << std::setw(7) << d-k
-                              << std::setw(9) << 100.0*eliminated
-                              << "   " << name << std::setprecision(6)
-                              << std::setw(12) << tx << std::setw(11) << ty
-                              << std::setprecision(3);
-                    if (ty > 0) std::cout << std::setw(9) << tx/ty << 'x';
-                    else std::cout << std::setw(10) << "--";
-                    std::cout << std::setw(12) << q.max_delta
-                              << std::setw(7) << (q.violations ? "NO" : "OK")
-                              << "     " << q.correct_x << '/' << n << " / "
-                              << q.correct_y << '/' << n << '\n';
                 }
                 trial.flush();
                 summary.flush();

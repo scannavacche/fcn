@@ -5555,8 +5555,10 @@ namespace {
     struct Field {
         const char* label;
         const char* hint;
-        int width, min, max;
+        int width;
+        double min, max;
         Member member;
+        double JLPcaBenchParams::* decimal_member = nullptr;
     };
     constexpr Field fields[] = {
         {"n", "Numero di punti, pari per bilanciare i due cluster.", 4, 4, 1000, &JLPcaBenchParams::n},
@@ -5565,22 +5567,34 @@ namespace {
         {"d iniziale", "Primo numero di colonne, maggiore di k.", 4, 3, 5000, &JLPcaBenchParams::d_min},
         {"d finale", "Ultimo limite per la progressione geometrica.", 4, 3, 5000, &JLPcaBenchParams::d_max},
         {"fattore d", "Moltiplicatore intero tra due valori successivi di d.", 2, 2, 10, &JLPcaBenchParams::d_factor},
-        {"seed X", "Seed del generatore Federico, riusato per ogni d.", 9, 0, 999999999, &JLPcaBenchParams::seed_X},
+        {"seed X", "Seed del generatore dei cluster, riusato per ogni d.", 9, 0, 999999999, &JLPcaBenchParams::seed_X},
         {"seed A", "Seed di A. Si rigenera la stessa proiezione per ogni ripetizione a d fisso.", 9, 0, 999999999, &JLPcaBenchParams::seed_A},
         {"ripetizioni", "Repliche cronometriche della stessa prova. Non sono Monte Carlo.", 2, 1, 20, &JLPcaBenchParams::repetitions},
         {"anche lordo", "0: solo netto. 1: ripete con i prodotti di verifica (puo' costare molto).", 1, 0, 1, &JLPcaBenchParams::include_gross},
+        {"Gaussiana", "Gaussiana: 1=Si, 0=No.", 1, 0, 1, &JLPcaBenchParams::gaussian},
+        {"Rademacher", "Rademacher: 1=Si, 0=No.", 1, 0, 1, &JLPcaBenchParams::rademacher},
+        {"Sparse s", "0=esclusa, 1=Rademacher, 3=Achlioptas.", 2, 0, 99, &JLPcaBenchParams::sparse_s},
+        {"Modo", "Centroidi: 0=Federico, 1=LeggeDiPotenza.", 1, 0, 1, &JLPcaBenchParams::modo_centroidi},
+        {"D_ref", "Distanza nominale a d_ref (modo 1).", 8, 0, 9999, nullptr, &JLPcaBenchParams::D_ref},
+        {"d_ref", "Dimensione di riferimento (modo 1).", 5, 1, 99999, &JLPcaBenchParams::d_ref},
+        {"alfa", "Esponente di D(d)=D_ref*(d/d_ref)^alfa; 0=distanza fissa.", 7, -1, 1, nullptr, &JLPcaBenchParams::alfa},
     };
     constexpr std::size_t count = sizeof(fields) / sizeof(fields[0]);
+    constexpr std::size_t first_matrix = 10;
+    constexpr std::size_t first_centroid = first_matrix + 3;
 
     bool prepare(GnFormContext& c, void*) {
         if (!c.fields || !c.values || c.field_count != count) return false;
         for (std::size_t i = 0; i < count; ++i) {
             const auto& f = fields[i];
+            const bool right_column = i >= first_matrix;
+            const auto row = right_column ? i - first_matrix + (i >= first_centroid ? 2 : 0) : i;
+            const int right = right_column ? 77 : 40;
             c.fields[i] = GnEntrySpec{
-                c.layout.viewport.top + 2 + static_cast<int>(i),
-                40 - f.width + 1, GN_FIELD_BOUNDED_NATURAL,
-                static_cast<std::size_t>(f.width), static_cast<double>(f.min),
-                static_cast<double>(f.max), 1, c.layout.echo_row
+                c.layout.viewport.top + 2 + static_cast<int>(row),
+                right - f.width + 1,
+                f.decimal_member ? GN_FIELD_BOUNDED_DECIMAL : GN_FIELD_BOUNDED_NATURAL,
+                static_cast<std::size_t>(f.width), f.min, f.max, 1, c.layout.echo_row
             };
         }
         return true;
@@ -5594,10 +5608,14 @@ namespace {
         fcn_form::write(l.header_top, 1, " JL - Benchmark PCA al crescere di d ", w, GN_SCREEN_TITLE);
         fcn_form::write(l.header_top + 1, 3, "Stesso input, stesso solver, confronto per coppie.", w - 3);
         fcn_form::separator(l.top_separator_row, l.terminal_columns);
-        fcn_form::write(l.viewport.top, 3, "LA costruzione di A viene sempre cronometrata.", w - 3);
+        fcn_form::write(l.viewport.top, 3, "La costruzione di A viene sempre cronometrata.", w - 3);
+        fcn_form::write(l.viewport.top + 1, 45, "Matrici JL", w - 45);
+        fcn_form::write(l.viewport.top + 6, 45, "Centroidi", w - 45);
         for (std::size_t i = 0; i < count; ++i) {
             const auto& f = c.fields[i];
-            fcn_form::write(f.row, 4, std::string(i == c.lab ? "> " : "  ") + fields[i].label, f.column - 5);
+            const int left = i >= first_matrix ? 45 : 4;
+            fcn_form::write(f.row, left, std::string(i == c.lab ? "> " : "  ") + fields[i].label,
+                            f.column - left - 1);
             fcn_form::write(f.row, f.column, fcn_form::field_value(c.values[i], f.length),
                             static_cast<int>(f.length), GN_SCREEN_FIELD);
         }
@@ -5615,6 +5633,10 @@ namespace {
     }
 
     bool validate(GnFormContext& c, void*) {
+        // ENTRY accetta il campo vuoto come zero negli intervalli che lo ammettono.
+        for (std::size_t i = 0; i < count; ++i)
+            if (c.values[i].empty()) c.values[i] = "0";
+
         if (std::stoi(c.values[0]) % 2 != 0) {
             c.lab = 0;
             c.message = "n deve essere pari.";
@@ -5624,6 +5646,11 @@ namespace {
         } else if (std::stoi(c.values[4]) < std::stoi(c.values[3])) {
             c.lab = 4;
             c.message = "d finale deve essere almeno d iniziale.";
+        } else if (std::stoi(c.values[first_matrix]) == 0 &&
+                   std::stoi(c.values[first_matrix + 1]) == 0 &&
+                   std::stoi(c.values[first_matrix + 2]) == 0) {
+            c.lab = first_matrix;
+            c.message = "Selezionare almeno una matrice JL.";
         } else {
             return true;
         }
@@ -5633,8 +5660,12 @@ namespace {
 
 bool prompt(JLPcaBenchParams& p) {
     std::string values[count];
-    for (std::size_t i = 0; i < count; ++i)
-        values[i] = std::to_string(p.*fields[i].member);
+    for (std::size_t i = 0; i < count; ++i) {
+        const auto& f = fields[i];
+        values[i] = f.decimal_member
+            ? JL_CLASS_PCA_form::decimal_value(p.*f.decimal_member, f.width)
+            : std::to_string(p.*f.member);
+    }
     GnFormRunSpec spec{};
     spec.layout_options.header_rows = 2;
     spec.layout_options.top_separator = true;
@@ -5655,8 +5686,13 @@ bool prompt(JLPcaBenchParams& p) {
         std::cerr << "Impossibile aprire il form benchmark JL + PCA.\n";
     if (result != GN_FORM_RUN_ACCEPT) return false;
     auto updated = p;
-    for (std::size_t i = 0; i < count; ++i)
-        updated.*fields[i].member = std::stoi(values[i]);
+    for (std::size_t i = 0; i < count; ++i) {
+        const auto& f = fields[i];
+        if (f.decimal_member)
+            updated.*f.decimal_member = std::stod(values[i]);
+        else
+            updated.*f.member = std::stoi(values[i]);
+    }
     p = updated;
     return true;
 }

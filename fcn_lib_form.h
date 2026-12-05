@@ -392,6 +392,13 @@ struct JLPcaBenchParams {
     int seed_X = 42, seed_A = 12345;
     int repetitions = 3;
     int include_gross = 0; // 0: solo netto; 1: anche lordo
+    int gaussian = 1;
+    int rademacher = 0;
+    int sparse_s = 0; // 0: esclusa; s=3: Achlioptas
+    int modo_centroidi = 0; // 0: Federico; 1: LeggeDiPotenza
+    double D_ref = 4.0;
+    int d_ref = 1000;
+    double alfa = 0.0;
 };
 namespace JL_PCA_BENCH_form {
     bool prompt(JLPcaBenchParams& p);
