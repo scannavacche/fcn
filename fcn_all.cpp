@@ -6475,7 +6475,14 @@ namespace {
             // (la geometria resta quella storica soltanto in modo <Federico>).
             // Usa anche i default di JLConfigCentroidi definiti in dataset.hpp.
             // La chiamata a TRE argomenti usa SEMPRE Federico, ignorando cfg.
-            const JLConfigCentroidi cfg{};
+            // Configurazione dei centroidi scelta nel form per questa esecuzione.
+            const JLConfigCentroidi cfg{
+                p.modo_centroidi == 0 ? JLScalaCentroidi::Federico
+                                    : JLScalaCentroidi::LeggeDiPotenza,
+                p.D_ref,
+                p.d_ref,
+                p.alfa
+            };
             std::cout << "Modello centroidi: "
                     << (cfg.modo==JLScalaCentroidi::Federico ? "Federico" : "LeggeDiPotenza")
                     << " D_ref=" << cfg.distanza_ref

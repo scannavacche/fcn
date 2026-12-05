@@ -5246,52 +5246,96 @@ namespace JL_PCA_K_MC_form {
 
 namespace JL_CLASS_PCA_form {
     namespace {
-        constexpr std::size_t FIELD_COUNT=6;
-        constexpr const char* HELP_TITLE="JL PCA - classificazione cluster - HELP";
+
+        constexpr std::size_t FIELD_COUNT = 10;
+        constexpr const char* HELP_TITLE =
+            "JL PCA - classificazione cluster - HELP";
+
         struct FieldDef {
             int poslab;
             const char* label;
             const char* hint;
+            GnFieldType type;
             int length;
-            double lower,upper;
+            double lower, upper;
         };
-        constexpr FieldDef field_defs[FIELD_COUNT]={
-            {10, "k", "Dimensione proiettata per JL + PCA a due componenti", 4, 2, 5000},
-            {11, "eps %", "Soglia JL in percentuale: 50=0.50", 2, 1, 99},
-            {12, "Seed A", "Seed per la matrice gaussiana di questo confronto", 9, 0, 999999999},
-            {20, "n", "Numero punti del dataset (pari, minimo 4)", 4, 4, 1000},
-            {21, "d", "Numero feature, dimensione originale", 4, 2, 5000},
-            {22, "Seed X", "Seed del dataset; modello Federico invariato", 9, 0, 999999999},
+
+        constexpr FieldDef field_defs[FIELD_COUNT] = {
+            // PROIEZIONE
+            {10, "k",      "Dimensione proiettata per JL + PCA",
+                GN_FIELD_BOUNDED_NATURAL, 5, 2, 99999},
+            {11, "eps %",  "Soglia JL in percentuale: 50=0.50",
+                GN_FIELD_BOUNDED_NATURAL, 2, 1, 99},
+            {12, "Seed A", "Seed della matrice gaussiana",
+                GN_FIELD_BOUNDED_NATURAL, 9, 0, 999999999},
+
+            // DATASET
+            {20, "n",      "Numero punti (pari, minimo 4)",
+                GN_FIELD_BOUNDED_NATURAL, 4, 4, 1000},
+            {21, "d",      "Dimensione originale del dataset",
+                GN_FIELD_BOUNDED_NATURAL, 5, 2, 99999},
+            {22, "Seed X", "Seed di generazione del dataset",
+                GN_FIELD_BOUNDED_NATURAL, 9, 0, 999999999},
+
+            // GENERATORE
+            {30, "Modo",   "0=Federico; 1=LeggeDiPotenza",
+                GN_FIELD_BOUNDED_NATURAL, 1, 0, 1},
+            {31, "D_ref",  "Distanza centroidi alla dimensione d_ref",
+                GN_FIELD_BOUNDED_DECIMAL, 8, 0, 9999},
+            {32, "d_ref",  "Dimensione di riferimento della legge di scala",
+                GN_FIELD_BOUNDED_NATURAL, 5, 1, 99999},
+            {33, "alfa",   "Esponente: 0=fissa; 0.5=radice(d); 1=lineare",
+                GN_FIELD_BOUNDED_DECIMAL, 7, -1, 1}
         };
-        constexpr int cell_left[4]={3,22,41,60};
-        constexpr int cell_right[4]={19,38,57,76};
+
+
+        constexpr int cell_left[4]  = {3,22,41,60};
+        constexpr int cell_right[4] = {19,38,57,76};
+
         int field_row(const GnFormContext& ctx,int poslab) {
             return ctx.layout.viewport.top+2+3*(poslab/10-1);
         }
+
+
         void mask(const GnFormContext& ctx,void*) {
             const auto& l=ctx.layout;
             const int width=std::max(1,l.terminal_columns-1);
-            gn_screen_clear();gn_screen_cursor_visible(0);
-            fcn_form::write(l.header_top,1," JL PCA - classificazione cluster ",width,GN_SCREEN_TITLE);
-            fcn_form::write(l.header_top+1,3,"Centroidi, leave-one-out e grafici SVG",width-3);
+
+            gn_screen_clear();
+            gn_screen_cursor_visible(0);
+
+            fcn_form::write(l.header_top,1,
+                " JL PCA - classificazione cluster ",width,GN_SCREEN_TITLE);
+            fcn_form::write(l.header_top+1,3,
+                "Centroidi, leave-one-out e grafici SVG",width-3);
+
             fcn_form::separator(l.top_separator_row,l.terminal_columns);
-            fcn_form::write(l.viewport.top,3,
-                "Dataset Federico: centri U[-1,1]^d; rumore N(0,0.3^2)",width-3);
+
             const int top=l.viewport.top;
-            fcn_form::write(top+1,3,"PROIEZIONE - k, epsilon e seed A",width-3);
-            fcn_form::write(top+4,3,"DATASET - n, d e seed X",width-3);
+            fcn_form::write(top,3,
+                "Rumore N(0,0.3^2) per coordinata; centroidi configurabili",width-3);
+            fcn_form::write(top+1,3,
+                "PROIEZIONE - k, epsilon e seed A",width-3);
+            fcn_form::write(top+4,3,
+                "DATASET - n, d e seed X",width-3);
+            fcn_form::write(top+7,3,
+                "CENTROIDI - Modo, D_ref, d_ref e alfa",width-3);
+
             fcn_form::separator(l.bottom_separator_row,l.terminal_columns);
             fcn_form::separator(l.status_separator_row,l.terminal_columns);
         }
         bool prepare(GnFormContext& ctx,void*) {
-            if(!ctx.fields || !ctx.values || ctx.field_count!=FIELD_COUNT) return false;
+            if(!ctx.fields || !ctx.values || ctx.field_count!=FIELD_COUNT)
+                return false;
+
             for(std::size_t i=0;i<FIELD_COUNT;++i) {
                 const auto& def=field_defs[i];
                 const int slot=def.poslab%10;
+
                 ctx.fields[i]=GnEntrySpec{
                     field_row(ctx,def.poslab),
                     cell_right[slot]-def.length+1,
-                    GN_FIELD_BOUNDED_NATURAL,
+                    def.type,
                     static_cast<std::size_t>(def.length),
                     def.lower,def.upper,1,ctx.layout.echo_row
                 };
@@ -5375,12 +5419,11 @@ namespace JL_CLASS_PCA_form {
         void help(const GnFormContext& ctx,void*) {
             std::vector<std::string> lines {
                 HELP_TITLE,
-                "",
-                "HOME/END: primo/ultimo campo del form.",
-                "CTRL+SX/DX: inizio/fine riga; CTRL+SU/GIU: colonna.",
-                "F10 esegue; ESC annulla e torna al menu.",
-                "",
-                "Limiti ENTRY (min..max):"
+                "Modo 0: Federico. Modo 1: legge di potenza.",
+                "Modo 1: D(d) = D_ref * (d/d_ref)^alfa. Con alfa=0, D(d)=D_ref.",
+                "HOME/END: primo/ultimo campo. CTRL+frecce: estremi di riga/colonna.",
+                "F1/ENTER/ESC chiude l'aiuto. Nel form F10 esegue, ESC annulla.",
+                "Limiti ENTRY (min..max). D_ref e alfa accettano decimali."
             };
             for (const auto& f:field_defs) {
                 std::ostringstream s;
@@ -5388,7 +5431,6 @@ namespace JL_CLASS_PCA_form {
                  <<".."<<static_cast<long long>(f.upper)<<"]";
                 lines.push_back(s.str());
             }
-            lines.emplace_back("F1/ENTER/ESC chiude questo aiuto.");
             gn_screen_clear();gn_screen_cursor_visible(0);
             const int width=std::max(1,ctx.layout.terminal_columns-1);
             int row=1;
@@ -5432,11 +5474,37 @@ namespace JL_CLASS_PCA_form {
             }
             return true;
         }
+        std::string decimal_value(double value, int width) {
+            const auto limit = static_cast<std::size_t>(width);
+            for (int digits = width - 1; ; --digits) {
+                std::ostringstream out;
+                out << std::fixed << std::setprecision(digits) << value;
+                std::string text = out.str();
+
+                if (digits > 0) {
+                    while (text.back() == '0') text.pop_back();
+                    if (text.back() == '.') text.pop_back();
+                }
+
+                const std::size_t sign = text.front() == '-' ? 1 : 0;
+                if (text.size() == limit + 1 && text.compare(sign, 2, "0.") == 0) {
+                    text.erase(sign, 1);
+                }
+
+                if (text.size() <= limit || digits == 0) {
+                    return text;
+                }
+            }
+        }
     } // namespace interno
     bool prompt(JLClassPCAParams& p) {
-        std::string values[FIELD_COUNT]={
+        std::string values[FIELD_COUNT] = {
             std::to_string(p.k), std::to_string(p.eps_pct), std::to_string(p.seed_A),
-            std::to_string(p.n), std::to_string(p.d), std::to_string(p.seed_X)
+            std::to_string(p.n), std::to_string(p.d), std::to_string(p.seed_X),
+            std::to_string(p.modo_centroidi),
+            decimal_value(p.D_ref, field_defs[7].length),
+            std::to_string(p.d_ref),
+            decimal_value(p.alfa, field_defs[9].length)
         };
         GnFormRunSpec spec{};
         spec.layout_options.header_rows=2;
@@ -5460,15 +5528,23 @@ namespace JL_CLASS_PCA_form {
                 std::cerr<<"JL_CLASS_PCA_form: impossibile aprire form.\n";
             return false;
         }
-        JLClassPCAParams updated=p;
-        updated.k=std::stoi(values[0]);
-        updated.eps_pct=std::stoi(values[1]);
-        updated.seed_A=std::stoi(values[2]);
-        updated.n=std::stoi(values[3]);
-        updated.d=std::stoi(values[4]);
-        updated.seed_X=std::stoi(values[5]);
-        p=updated; // commit solo dopo F10
-        return true;
+        for (auto& value : values) {
+            if (value.empty()) value = "0";
+        }
+
+        JLClassPCAParams updated = p;
+        updated.k = std::stoi(values[0]);
+        updated.eps_pct = std::stoi(values[1]);
+        updated.seed_A = std::stoi(values[2]);
+        updated.n = std::stoi(values[3]);
+        updated.d = std::stoi(values[4]);
+        updated.seed_X = std::stoi(values[5]);
+        updated.modo_centroidi = std::stoi(values[6]);
+        updated.D_ref = std::stod(values[7]);
+        updated.d_ref = std::stoi(values[8]);
+        updated.alfa = std::stod(values[9]);
+        p = updated; // commit solo dopo F10
+        return true;    
     }
 } // JL_CLASS_PCA_form
 

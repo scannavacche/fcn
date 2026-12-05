@@ -374,7 +374,14 @@ struct JLClassPCAParams {
     int k = 202;
     int eps_pct = 50;             // 50 -> epsilon = 0.50
     int seed_A = 80000;
+
+    // Generatore dei cluster
+    int modo_centroidi = 1;       // 0: Federico, 1: LeggeDiPotenza
+    double D_ref = 4.0;           // Separazione nominale dei centroidi
+    int d_ref = 1000;             // Dimensione di riferimento
+    double alfa = 0.0;            // Esponente della legge di scala
 };
+
 namespace JL_CLASS_PCA_form {
     bool prompt(JLClassPCAParams& p);
 }
