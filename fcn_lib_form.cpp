@@ -5697,3 +5697,86 @@ bool prompt(JLPcaBenchParams& p) {
     return true;
 }
 } // namespace JL_PCA_BENCH_form
+
+namespace JL_CHESS_form {
+namespace {
+    constexpr std::size_t count = 3;
+    constexpr const char* labels[count] = {"ID partita", "Semimossa", "Case diverse max"};
+    constexpr const char* hints[count] = {
+        "ID Lichess di 8 caratteri, con maiuscole e minuscole.",
+        "0 indica la posizione iniziale; 8 indica dopo la quarta mossa del Nero.",
+        "Numero massimo di case diverse. Il report mostra tutte le soglie da 0 al massimo."
+    };
+
+    bool prepare(GnFormContext& ctx, void*) {
+        const auto& l = ctx.layout;
+        const int row = l.viewport.top + 1;
+        ctx.fields[0] = GnEntrySpec{row, 25, GN_FIELD_TEXT, 8, 0, 0, 1, l.echo_row};
+        ctx.fields[1] = GnEntrySpec{row + 1, 25, GN_FIELD_BOUNDED_NATURAL, 5, 0, 99999, 1, l.echo_row};
+        ctx.fields[2] = GnEntrySpec{row + 2, 25, GN_FIELD_BOUNDED_NATURAL, 2, 0, 64, 1, l.echo_row};
+        return true;
+    }
+
+    void render(const GnFormContext& ctx, void*) {
+        const auto& l = ctx.layout;
+        const int w = l.terminal_columns - 1;
+        gn_screen_clear();
+        gn_screen_cursor_visible(0);
+        fcn_form::write(l.header_top, 1, " Scacchi - Ricerca di precedenti ", w, GN_SCREEN_TITLE);
+        fcn_form::separator(l.top_separator_row, l.terminal_columns);
+        for (std::size_t i = 0; i < count; ++i) {
+            const auto& f = ctx.fields[i];
+            fcn_form::write(f.row, 3, std::string(i == ctx.lab ? "> " : "  ") + labels[i], 20);
+            fcn_form::write(f.row, f.column, fcn_form::field_value(ctx.values[i], f.length),
+                            static_cast<int>(f.length), GN_SCREEN_FIELD);
+        }
+        fcn_form::separator(l.bottom_separator_row, l.terminal_columns);
+        fcn_form::separator(l.status_separator_row, l.terminal_columns);
+        fcn_form::write(l.hint_row, 2, hints[ctx.lab], w - 1, GN_SCREEN_MESSAGE);
+        if (!ctx.message.empty())
+            fcn_form::write(l.echo_row, 2, ctx.message, w - 1, GN_SCREEN_ERROR);
+        fcn_form::write(l.status_top, 2, "ESC Menu    Frecce / TAB    F10 Cerca", w - 1, GN_SCREEN_STATUS);
+        gn_screen_flush();
+    }
+
+    GnFormChangeResult change(GnEntryCommand command, GnFormContext& ctx, void*) {
+        return fcn_form::change_linear(command, ctx);
+    }
+
+    bool validate(GnFormContext& ctx, void*) {
+        const auto& id = ctx.values[0];
+        if (id.size() == 8 &&
+            id.find_first_not_of("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz") == std::string::npos)
+            return true;
+        ctx.lab = 0;
+        ctx.message = "Inserire un ID Lichess di 8 caratteri alfanumerici.";
+        return false;
+    }
+}
+
+bool prompt(JLChessParams& p) {
+    std::string values[count]{p.game_id, std::to_string(p.ply), std::to_string(p.max_distance)};
+    GnFormRunSpec spec{};
+    spec.layout_options.header_rows = 1;
+    spec.layout_options.top_separator = true;
+    spec.layout_options.bottom_separator = true;
+    spec.layout_options.hint_line = true;
+    spec.layout_options.echo_line = true;
+    spec.layout_options.status_rows = 1;
+    spec.layout_options.min_viewport_rows = 5;
+    spec.layout_options.min_viewport_columns = 80;
+    spec.values = values;
+    spec.field_count = count;
+    spec.prepare = prepare;
+    spec.render = render;
+    spec.change = change;
+    spec.validate = validate;
+    const auto result = gn_form_run_session(spec);
+    if (result == GN_FORM_RUN_ERROR)
+        std::cerr << "Impossibile aprire il form Scacchi.\n";
+    if (result != GN_FORM_RUN_ACCEPT) return false;
+    p = {values[0], values[1].empty() ? 0 : std::stoi(values[1]),
+         values[2].empty() ? 0 : std::stoi(values[2])};
+    return true;
+}
+}

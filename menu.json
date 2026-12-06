@@ -323,6 +323,12 @@
           "label": "Controllo di vicinato",
           "action": "PCA_JL_NN",
           "enabled": true
+        },
+        {
+          "key": 13,
+          "label": "Salve Professor Falken, la solita partita a scacchi?",
+          "action": "PCA_JL_Chess",
+          "enabled": true
         }
       ]
     },

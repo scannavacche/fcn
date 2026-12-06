@@ -2,6 +2,7 @@
 #define FCN_LIB_FORM_H
 
 #include <array>
+#include <string>
 
 /*
  * Layer UI specifico FCN.
@@ -402,6 +403,16 @@ struct JLPcaBenchParams {
 };
 namespace JL_PCA_BENCH_form {
     bool prompt(JLPcaBenchParams& p);
+}
+
+struct JLChessParams {
+    std::string game_id = "Yg006qwa";
+    int ply = 8;
+    int max_distance = 3;
+};
+
+namespace JL_CHESS_form {
+    bool prompt(JLChessParams& p);
 }
 
 // Ritorno dal rapporto stdio alla form dei parametri.

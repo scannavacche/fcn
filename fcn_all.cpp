@@ -7435,7 +7435,129 @@ namespace {
         }
         fcn_form::wait_report();
     }
-    
+
+    void JL_Chess() {
+        JLChessParams params;
+        while (JL_CHESS_form::prompt(params)) {
+            const auto& query_id = params.game_id;
+            const auto query_ply = static_cast<std::uint64_t>(params.ply);
+            const int tolerance = params.max_distance;
+            constexpr int board_bytes = 64, state_bytes = 3;
+            const std::filesystem::path dir = "data/dataset/scacchi_codificato";
+            struct Game {
+                std::string id;
+                std::uint64_t first, rows;
+                char outcome;
+            };
+
+            clear_screen();
+            try {
+                std::ifstream index(dir / "partite.csv");
+                std::ifstream boards(dir / "X.u8", std::ios::binary);
+                std::ifstream states(dir / "stato.u8", std::ios::binary);
+                if (!index || !boards || !states)
+                    throw std::runtime_error("Archivio incompleto in " + dir.string());
+
+                const auto board_size = std::filesystem::file_size(dir / "X.u8");
+                const auto state_size = std::filesystem::file_size(dir / "stato.u8");
+                const auto row_count = board_size / board_bytes;
+                if (board_size % board_bytes || state_size != row_count * state_bytes)
+                    throw std::runtime_error("Dimensioni dei file binari incompatibili");
+
+                std::string line;
+                std::getline(index, line);
+                if (!line.empty() && line.back() == '\r') line.pop_back();
+                if (line != "id,riga_iniziale,numero_righe,esito")
+                    throw std::runtime_error("Intestazione di partite.csv non valida");
+
+                std::vector<Game> games;
+                std::uint64_t next = 0;
+                while (std::getline(index, line)) {
+                    if (!line.empty() && line.back() == '\r') line.pop_back();
+                    // L'encoder produce ID Lichess alfanumerici e campi senza virgolette.
+                    std::replace(line.begin(), line.end(), ',', ' ');
+                    std::istringstream row(line);
+                    Game g{};
+                    std::string extra;
+                    if (!(row >> g.id >> g.first >> g.rows >> g.outcome) ||
+                        row >> extra || g.first != next || g.rows == 0 ||
+                        g.rows > row_count - next ||
+                        std::string("BNP").find(g.outcome) == std::string::npos)
+                        throw std::runtime_error("Riga non valida in partite.csv");
+                    next += g.rows;
+                    games.push_back(std::move(g));
+                }
+                if (!index.eof() || next != row_count)
+                    throw std::runtime_error("L'indice non copre il file delle posizioni");
+
+                const auto query = std::find_if(games.begin(), games.end(),
+                    [&](const Game& g) { return g.id == query_id; });
+                if (query == games.end())
+                    throw std::runtime_error("ID partita non trovato: " + query_id);
+                if (query_ply >= query->rows)
+                    throw std::runtime_error("Semimossa fuori intervallo. Ultima disponibile: " +
+                                             std::to_string(query->rows - 1));
+
+                const auto query_row = query->first + query_ply;
+                std::string qboard(board_bytes, '\0'), qstate(state_bytes, '\0');
+                boards.seekg(static_cast<std::streamoff>(query_row * board_bytes));
+                states.seekg(static_cast<std::streamoff>(query_row * state_bytes));
+                if (!boards.read(qboard.data(), board_bytes) || !states.read(qstate.data(), state_bytes))
+                    throw std::runtime_error("Lettura della posizione di collaudo fallita");
+                boards.seekg(0);
+                states.seekg(0);
+
+                struct Counts { std::uint64_t white = 0, black = 0, draws = 0; };
+                std::vector<Counts> exact(tolerance + 1);
+                std::string board(board_bytes, '\0'), state(state_bytes, '\0');
+                std::cout << "Scacchi | query " << query_id << ", dopo " << query_ply << " semimosse\n"
+                          << "Partite: " << games.size() << " | Posizioni: " << row_count << '\n'
+                          << "Turno, arrocco ed en passant uguali. Una posizione per partita.\n"
+                          << "Primi precedenti (ID, semimossa, distanza, esito):\n";
+                int examples = 0;
+                for (const auto& game : games) {
+                    int best = tolerance + 1;
+                    std::uint64_t best_ply = 0;
+                    for (std::uint64_t ply = 0; ply < game.rows; ++ply) {
+                        if (!boards.read(board.data(), board_bytes) || !states.read(state.data(), state_bytes))
+                            throw std::runtime_error("Lettura incompleta dell'archivio");
+                        if (game.id == query_id || state != qstate || best == 0) continue;
+                        int distance = 0;
+                        for (int square = 0; square < board_bytes && distance < best; ++square)
+                            distance += board[square] != qboard[square];
+                        if (distance < best) {
+                            best = distance;
+                            best_ply = ply;
+                        }
+                    }
+                    if (best > tolerance) continue;
+                    auto& counts = exact[best];
+                    counts.white += game.outcome == 'B';
+                    counts.black += game.outcome == 'N';
+                    counts.draws += game.outcome == 'P';
+                    if (examples < 8) {
+                        std::cout << "  " << game.id << "  " << best_ply
+                                  << "  " << best << "  " << game.outcome << '\n';
+                        ++examples;
+                    }
+                }
+                Counts cumulative;
+                std::cout << "\nRaggio  Partite  Bianco   Nero  Patta\n";
+                for (int r = 0; r <= tolerance; ++r) {
+                    cumulative.white += exact[r].white;
+                    cumulative.black += exact[r].black;
+                    cumulative.draws += exact[r].draws;
+                    std::cout << std::setw(6) << r
+                              << std::setw(9) << cumulative.white + cumulative.black + cumulative.draws
+                              << std::setw(8) << cumulative.white << std::setw(7) << cumulative.black
+                              << std::setw(7) << cumulative.draws << '\n';
+                }
+            } catch (const std::exception& e) {
+                std::cerr << "JL_Chess: " << e.what() << '\n';
+            }
+            fcn_form::wait_report();
+        }
+    }
 
     void sandbox() {
             SandboxParams params{};
@@ -7499,6 +7621,7 @@ namespace {
             {"PCA_JL_BENCH",    JL_benchmark_PCA},      // form ok
             {"PCA_JL_COSINE",   JL_Cosine_PCA},         //straight 
             {"PCA_JL_NN",       JL_Nearest_PCA},        //straight 
+            {"PCA_JL_Chess",    JL_Chess},              //straight 
             {"sandbox",         sandbox}
             };
         }

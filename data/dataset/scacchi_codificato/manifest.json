@@ -1,0 +1,32 @@
+{
+  "versione_formato": 1,
+  "sorgente": "games.csv",
+  "sha256_csv": "e7aadff104a610afb5403caf81c1461babecb0dc87760ff5eea7dc0e7a4a8129",
+  "partite": 19113,
+  "righe": 1175714,
+  "duplicati_id": 945,
+  "scarti": 0,
+  "X.u8": {
+    "byte_per_riga": 64,
+    "ordine": "a1,b1,...,h8",
+    "codici": ".PNBRQKpnbrqk"
+  },
+  "stato.u8": {
+    "byte_per_riga": 3,
+    "turno": {
+      "nero": 0,
+      "bianco": 1
+    },
+    "bit_arrocco_dal_meno_significativo": [
+      "bianco_corto",
+      "bianco_lungo",
+      "nero_corto",
+      "nero_lungo"
+    ],
+    "en_passant": "indice casa 0–63 se la cattura è legale, altrimenti 255"
+  },
+  "partite.csv": {
+    "riga_iniziale_base": 0,
+    "prima_riga_della_partita": "prima delle mosse"
+  }
+}
