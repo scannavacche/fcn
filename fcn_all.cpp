@@ -37,8 +37,6 @@
 
 using std::cout;
 using std::endl;
-using Vec = std::vector<double>;
-using Mat = std::vector<Vec>;
 using namespace matplot;
 using namespace std;
 
@@ -1191,7 +1189,7 @@ namespace {
 
             std::cout << std::defaultfloat << std::setprecision(6);
 
-            d = d*2;
+            d *= 2;
 
         }
 
@@ -1323,6 +1321,267 @@ namespace {
         std::cout << std::defaultfloat
                 << std::setprecision(6);
     }
+
+    void JL_errore_numerico_core(
+        //
+        // core helper di JL_Errore_Numerico
+        //
+        int n,
+        const int k,
+        int d, 
+        const unsigned seed_X,
+        const unsigned seed_A, 
+        const JLMatrixDistribution distribution, 
+        const int sparse_s,
+        const std::string &distr_name
+    )
+    {
+        clear_screen();
+        for (int i_round = 0; i_round<6; i_round++) {
+
+            const auto [X, labels] = genera_cluster(n, d, seed_X);
+
+            const Mat A = matrix_random_jl(
+                k, d, distribution, seed_A, sparse_s
+            );
+
+            // 1. Double ordinario - libreria esistente
+
+            const Mat Y_D = matrix_prodotto_matrix(
+                X, matrix_trasposta(A)
+            );
+
+            // 2. Double compensato
+            // 3. Long double ordinario
+            // 4. Long double compensato (riferimento)
+
+            Mat Y_K(n, Vec(k, 0.0));
+
+            MatLD Y_LD(n, VecLD(k, 0.0L));
+            MatLD Y_ref(n, VecLD(k, 0.0L));
+
+            for (int i = 0; i < n; ++i) {
+                for (int l = 0; l < k; ++l) {
+
+                    double sum_K = 0.0;
+                    double corr_K = 0.0;
+
+                    long double sum_LD = 0.0L;
+
+                    long double sum_ref = 0.0L;
+                    long double corr_ref = 0.0L;
+
+                    for (int j = 0; j < d; ++j) {
+
+                        // Double compensato
+
+                        const double q_D = X[i][j] * A[l][j];
+
+                        const double y_D = q_D - corr_K;
+                        const double t_D = sum_K + y_D;
+
+                        corr_K = (t_D - sum_K) - y_D;
+                        sum_K = t_D;
+
+                        // Prodotto in precisione estesa
+
+                        const long double q_LD =
+                            static_cast<long double>(X[i][j]) *
+                            static_cast<long double>(A[l][j]);
+
+                        // Long double ordinario
+
+                        sum_LD += q_LD;
+
+                        // Long double compensato
+
+                        const long double y_LD = q_LD - corr_ref;
+                        const long double t_LD = sum_ref + y_LD;
+
+                        corr_ref = (t_LD - sum_ref) - y_LD;
+                        sum_ref = t_LD;
+                    }
+
+                    Y_K[i][l] = sum_K;
+                    Y_LD[i][l] = sum_LD;
+                    Y_ref[i][l] = sum_ref;
+                }
+            }
+
+            // Norma di Frobenius del riferimento
+
+            long double sum_ref2 = 0.0L;
+
+            for (const auto& row : Y_ref)
+                for (long double val : row)
+                    sum_ref2 += val * val;
+
+            const long double F_ref = std::sqrt(sum_ref2);
+
+            const long double eta =
+                std::numeric_limits<double>::epsilon() / 2.0L;
+
+            const long double gamma_d =
+                (d * eta) / (1.0L - d * eta);
+
+            const long double F_A = matrix_calcola_norma(-2, A);
+            const long double F_X = matrix_calcola_norma(-2, X);
+
+            const long double bound_F = gamma_d * F_A * F_X;
+
+            VecLD bound_rows(n, 0.0L);
+
+            for (int i = 0; i < n; ++i) {
+                long double sum_x2 = 0.0L;
+
+                for (double val : X[i]) {
+                    const long double v =
+                        static_cast<long double>(val);
+
+                    sum_x2 += v * v;
+                }
+
+                bound_rows[i] =
+                    gamma_d * F_A * std::sqrt(sum_x2);
+            }
+
+            // Helper locale per il confronto
+
+            auto report = [&](const std::string& titolo,
+                            const auto& Y) {
+
+                long double max_abs = 0.0L;
+                long double sum_err2 = 0.0L;
+
+                int imax = 0;
+                int lmax = 0;
+
+                long double max_row_err = 0.0L;
+                long double max_ratio = 0.0L;
+
+                int i_row_max = 0;
+                int i_ratio_max = 0;
+                int bound_violations = 0;
+
+                for (int i = 0; i < n; ++i) {
+                    long double sum_row_err2 = 0.0L;
+                    for (int l = 0; l < k; ++l) {
+
+                        const long double err =
+                            static_cast<long double>(Y[i][l])
+                            - Y_ref[i][l];
+
+                        const long double abs_err = std::abs(err);
+
+                        sum_err2 += err * err;
+                        sum_row_err2 += err * err;
+
+                        if (abs_err > max_abs) {
+                            max_abs = abs_err;
+                            imax = i;
+                            lmax = l;
+                        }
+                    }
+                    const long double row_err = std::sqrt(sum_row_err2);
+
+                    if (row_err > max_row_err) {
+                        max_row_err = row_err;
+                        i_row_max = i;
+                    }
+
+                    if (row_err > bound_rows[i])
+                        ++bound_violations;
+
+                    if (bound_rows[i] > 0.0L) {
+                        const long double ratio = row_err / bound_rows[i];
+
+                        if (ratio > max_ratio) {
+                            max_ratio = ratio;
+                            i_ratio_max = i;
+                        }
+                    }
+                }
+
+                const long double F_err = std::sqrt(sum_err2);
+
+                const long double RMSE =
+                    std::sqrt(sum_err2 /
+                        (static_cast<long double>(n) * k));
+
+                std::cout << "\n" << titolo << "\n";
+
+                std::cout << "  Max err. assoluto : "
+                        << max_abs << "\n";
+
+                std::cout << "  Posizione         : ("
+                        << imax << ", " << lmax << ")\n";
+
+                std::cout << "  Valore calcolato  : "
+                        << static_cast<long double>(Y[imax][lmax])
+                        << "\n";
+
+                std::cout << "  Valore riferimento: "
+                        << Y_ref[imax][lmax] << "\n";
+
+                std::cout << "  RMSE              : "
+                        << RMSE << "\n";
+
+                std::cout << "  Norma F errore    : "
+                        << F_err << "\n";
+
+                if (F_ref > 0.0L)
+                    std::cout << "  Err. relativo F   : "
+                            << F_err / F_ref << "\n";
+                std::cout << "  Max err. euclideo : "
+                        << max_row_err << "\n";
+
+                std::cout << "  Punto max errore  : "
+                        << i_row_max << "\n";
+
+                std::cout << "  Max err./bound    : "
+                        << max_ratio << "\n";
+
+                std::cout << "  Punto max rapporto: "
+                        << i_ratio_max << "\n";
+
+                std::cout << "  Err. F / bound F  : "
+                        << F_err / bound_F << "\n";
+
+                std::cout << "  Superamenti bound : "
+                        << bound_violations << " / " << n << "\n";
+            };
+
+            std::cout << "JL - Errore numerico del prodotto con matrice " 
+                << distr_name 
+                << "\n\n";
+
+            std::cout << "n      : " << n << "\n";
+            std::cout << "d      : " << d << "\n";
+            std::cout << "k      : " << k << "\n";
+            std::cout << "seed_X : " << seed_X << "\n";
+            std::cout << "seed_A : " << seed_A << "\n";
+
+            std::cout << std::scientific << std::setprecision(18);
+
+            std::cout << "\nRiferimento: long double Kahan\n";
+            std::cout << "Norma F rif.: " << F_ref << "\n";
+
+            std::cout << "\nEta double  : " << eta << "\n";
+            std::cout << "Gamma_d     : " << gamma_d << "\n";
+            std::cout << "Norma F A   : " << F_A << "\n";
+            std::cout << "Norma F X   : " << F_X << "\n";
+            std::cout << "Bound F     : " << bound_F << "\n";
+
+            report("Double ordinario", Y_D);
+            report("Double Kahan", Y_K);
+            report("Long double ordinario", Y_LD);
+
+            std::cout << std::defaultfloat << std::setprecision(6);
+
+            d *= 2;
+        }
+    }
+
 
     void Gershgorin_execute(Mat& A){
 
@@ -7773,6 +8032,44 @@ namespace {
         fcn_form::wait_report();
     }
 
+    void JL_Errore_Numerico() {
+        const int n = 160;
+        const int d = 500;
+        const int k = 413;
+
+        const unsigned seed_X = 42;
+        const unsigned seed_A = 70000;
+
+        const auto distribution = JLMatrixDistribution::Gaussian;
+        const int sparse_s = 3;
+
+        /*
+            PArametri in ordine di chiamata
+
+        int n,
+        const int k,
+        int d, 
+        const unsigned seed_X,
+        const unsigned seed_A, 
+        const JLMatrixDistribution distribution, 
+        const int sparse_s,
+        const std::string &distr_name
+
+        */
+        JL_errore_numerico_core(n,k,d,seed_X,seed_A, JLMatrixDistribution::Gaussian, 0,"Gaussiana");
+        fcn_form::wait_report();
+        JL_errore_numerico_core(n,k,d,seed_X,seed_A, JLMatrixDistribution::Rademacher, 1,"di Rademacher");
+        fcn_form::wait_report();
+        JL_errore_numerico_core(n,k,d,seed_X,seed_A, JLMatrixDistribution::Sparse, 3,"di Achlioptas (sparse s=3)");
+        fcn_form::wait_report();
+        JL_errore_numerico_core(n,k,d,seed_X,seed_A, JLMatrixDistribution::Sparse, 10,"di Achlioptas mod (sparse s=10)");
+        fcn_form::wait_report();
+    }
+
+    void JL_Errore_Distanze() {
+
+    }
+
     void JL_Chess() {
         JLChessParams params;
         while (JL_CHESS_form::prompt(params)) {
@@ -7960,6 +8257,8 @@ namespace {
             {"PCA_JL_NN",       JL_Nearest_PCA},        //straight 
             {"JL_FNorm",        JL_Check_FNorm},        //straight 
             {"JL_ErrCond",      JL_Condizionamento},    //straight 
+            {"JL_ErrNumerico",  JL_Errore_Numerico},    //straight 
+            {"JL_ErrDist",      JL_Errore_Distanze},    //straight 
             {"PCA_JL_Chess",    JL_Chess},              //straight 
             {"sandbox",         sandbox}
             };

@@ -254,20 +254,8 @@
       "items": [
         {
           "key": 1,
-          "label": "Test Distanza punti in coppia",
-          "action": "JL_dist",
-          "enabled": true
-        },
-        {
-          "key": 2,
-          "label": "Test Distanza punti in righe di dataset",
-          "action": "JL_X_rand",
-          "enabled": true
-        },
-        {
-          "key": 3,
-          "label": "Test Distanza punti variando matrice",
-          "action": "JL_A_rand",
+          "label": "Test di conservazione distanze",
+          "submenu_id": "Tesi_JL_test",
           "enabled": true
         },
         {
@@ -326,14 +314,8 @@
         },
         {
           "key": 13,
-          "label": "Accuratezza della Norma di Frobenius in Hi-Dimension",
-          "action": "JL_FNorm",
-          "enabled": true
-        },
-        {
-          "key": 14,
-          "label": "Verifica di condizionamento",
-          "action": "JL_ErrCond",
+          "label": "Stima di Errore e Condizionamento",
+          "submenu_id": "Tesi_JL_Error",
           "enabled": true
         },
         {
@@ -344,7 +326,66 @@
         }
       ]
     },
-
+    {
+      "id": "Tesi_JL_test",
+      "title": "Test di conservazione distanze",
+      "layout": "program_list",
+      "rows": 8,
+      "columns": 1,
+      "items": [
+        {
+          "key": 1,
+          "label": "Test Distanza punti in coppia",
+          "action": "JL_dist",
+          "enabled": true
+        },
+        {
+          "key": 2,
+          "label": "Test Distanza punti in righe di dataset",
+          "action": "JL_X_rand",
+          "enabled": true
+        },
+        {
+          "key": 3,
+          "label": "Test Distanza punti variando matrice",
+          "action": "JL_A_rand",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "Tesi_JL_Error",
+      "title": "Stima di Errore e Condizionamento",
+      "layout": "program_list",
+      "rows": 8,
+      "columns": 1,
+      "items": [
+        {
+          "key": 1,
+          "label": "Accuratezza della Norma di Frobenius in Hi-Dimension",
+          "action": "JL_FNorm",
+          "enabled": true
+        },
+        {
+          "key": 2,
+          "label": "Verifica di condizionamento",
+          "action": "JL_ErrCond",
+          "enabled": true
+        },
+        {
+          "key": 3,
+          "label": "Verifica errore numerico in Y=X*A^t",
+          "action": "JL_ErrNumerico",
+          "enabled": true
+        },
+        {
+          "key": 4,
+          "label": "Impatto dell'errore numerico sulle distanze",
+          "action": "JL_ErrDist",
+          "enabled": true
+        }
+      ]
+    },
     {
       "id": "sandbox",
       "title": "FCN - Sandbox",

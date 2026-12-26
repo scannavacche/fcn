@@ -8,8 +8,7 @@
 #include <random>
 #include <utility>
 
-using Vec = std::vector<double>;
-using Mat = std::vector<Vec>;
+#include "fcn_lib_types.h"
 
 // Genera un dataset di DUE cluster in R^d con n punti totali.
 //
