@@ -1126,16 +1126,6 @@ Mat matrix_build_triang_inv(
     return T;
 }
 
-
-Mat matrix_build_zero(
-    int righe, 
-    int colonne)
-{
-    // Crea una matrice N x N inizializzata a zero
-
-    return Mat(righe, Vec(colonne, 0.0));
-}
-
 Vec matrix_calcola_deriv_byiter(
     const Vec &u , 
     const double a, 
@@ -1638,20 +1628,24 @@ namespace {
         return C;
     }
 
-    Mat matmul_ikj(const Mat& A, const Mat& B,
-                int rowsA, int colsA, int colsB)
+    template<typename T>
+    MatT<T> matmul_ikj(
+        const MatT<T>& A,
+        const MatT<T>& B,
+        int rowsA, int colsA, int colsB)
     {
-        Mat C = matrix_build_zero(rowsA, colsB);
-
+        // MatT<T> C(rowsA, VecT<T>(colsB, T{0}));
+        MatT<T> C = matrix_build_zero<T>(rowsA, colsB);
+        
         // Prodotto esterno: (m x 1) * (1 x p)
 
         if (colsA == 1) {
 
-            const Vec& rowB = B[0];
+            const VecT<T>& rowB = B[0];
 
             for (int i = 0; i < rowsA; ++i) {
-                const double aik = A[i][0];
-                Vec& rowC = C[i];
+                const T aik = A[i][0];
+                VecT<T>& rowC = C[i];
 
                 for (int j = 0; j < colsB; ++j)
                     rowC[j] = aik * rowB[j];
@@ -1660,19 +1654,19 @@ namespace {
             return C;
         }
 
-        // prodotto matriciale vero
+        // Prodotto matriciale vero
 
         for (int i = 0; i < rowsA; ++i) {
-            const Vec& rowA = A[i];
-            Vec& rowC = C[i];
+            const VecT<T>& rowA = A[i];
+            VecT<T>& rowC = C[i];
 
             for (int k = 0; k < colsA; ++k) {
-                const double aik = rowA[k];
+                const T aik = rowA[k];
 
-                if (aik == 0.0)
+                if (aik == T{0})
                     continue;
 
-                const Vec& rowB = B[k];
+                const VecT<T>& rowB = B[k];
 
                 for (int j = 0; j < colsB; ++j)
                     rowC[j] += aik * rowB[j];
@@ -1681,7 +1675,6 @@ namespace {
 
         return C;
     }
-
 } // namespace anonimo
 
 

@@ -289,9 +289,13 @@ Mat matrix_build_triang(
 Mat matrix_build_triang_inv(
     int n);
 
-Mat matrix_build_zero(
-    int righe, 
-    int colonne);
+template<typename T = double>
+MatT<T> matrix_build_zero(
+    int righe,
+    int colonne)
+{
+    return MatT<T>(righe, VecT<T>(colonne, T{0}));
+}
 
 Vec matrix_calcola_deriv_byiter(
     const Vec &u , 
