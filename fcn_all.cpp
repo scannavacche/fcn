@@ -1337,19 +1337,33 @@ namespace {
     )
     {
         clear_screen();
+        std::cout << "Inizio elaborazione..." << std::endl;
+
+        using Clock = std::chrono::steady_clock;
+        const auto seconds = [](auto from, auto to) {
+            return std::chrono::duration<double>(to - from).count();
+        };
+
         for (int i_round = 0; i_round<6; i_round++) {
 
-            const auto [X, labels] = genera_cluster(n, d, seed_X);
+            const auto t_round_start = Clock::now();
 
+            const auto [X, labels] = genera_cluster(n, d, seed_X);
+            const auto t_X_end = Clock::now();
             const Mat A = matrix_random_jl(
                 k, d, distribution, seed_A, sparse_s
             );
 
             // 1. Double ordinario - libreria esistente
+            const auto t_gen_end = Clock::now();
 
+            const auto t0 = Clock::now();
+            
             const Mat Y_D = matrix_prodotto_matrix(
                 X, matrix_trasposta(A)
             );
+
+            const auto t1 = Clock::now();
 
             // 2. Double compensato
             // 3. Long double ordinario
@@ -1357,19 +1371,36 @@ namespace {
 
             Mat Y_K(n, Vec(k, 0.0));
 
-            const MatLD Y_LD = matrix_prodotto_matrix(
-                matrix_cast<long double>(X),
-                matrix_cast<long double>(matrix_trasposta(A))
-            );
+            //
+            // questa reintroduce il ciclo fuso
+            //
+            MatLD Y_LD(n, VecLD(k, 0.0L));
+            //
+            // qunidi non usiamo la nuova
+            //
+            // const MatLD Y_LD = matrix_prodotto_matrix(
+            //    matrix_cast<long double>(X),
+            //    matrix_cast<long double>(matrix_trasposta(A))
+            // );
+
             MatLD Y_ref(n, VecLD(k, 0.0L));
 
+            const auto t4 = Clock::now();
+
             for (int i = 0; i < n; ++i) {
+                 
+                const Vec& rowX = X[i];
+
                 for (int l = 0; l < k; ++l) {
 
+                    const Vec& rowA = A[l];
                     double sum_K = 0.0;
                     double corr_K = 0.0;
 
-                    // long double sum_LD = 0.0L;
+                    //
+                    // questa
+                    //
+                    long double sum_LD = 0.0L;
 
                     long double sum_ref = 0.0L;
                     long double corr_ref = 0.0L;
@@ -1378,7 +1409,11 @@ namespace {
 
                         // Double compensato
 
-                        const double q_D = X[i][j] * A[l][j];
+                        const double x = rowX[j];
+                        const double a = rowA[j];
+
+
+                        const double q_D = x * a;
 
                         const double y_D = q_D - corr_K;
                         const double t_D = sum_K + y_D;
@@ -1389,12 +1424,15 @@ namespace {
                         // Prodotto in precisione estesa
 
                         const long double q_LD =
-                            static_cast<long double>(X[i][j]) *
-                            static_cast<long double>(A[l][j]);
+                            static_cast<long double>(x)*
+                            static_cast<long double>(a);
 
                         // Long double ordinario
 
-                        // sum_LD += q_LD;
+                        //
+                        // questa
+                        //
+                         sum_LD += q_LD;
 
                         // Long double compensato
 
@@ -1406,13 +1444,19 @@ namespace {
                     }
 
                     Y_K[i][l] = sum_K;
-                    // Y_LD[i][l] = sum_LD;
+                    //
+                    // questa
+                    //
+                    Y_LD[i][l] = sum_LD;
                     Y_ref[i][l] = sum_ref;
                 }
             }
 
-            // Norma di Frobenius del riferimento
+            const auto t5 = Clock::now();
 
+           const auto t_test_end = Clock::now();
+
+            // Norma di Frobenius del riferimento
             long double sum_ref2 = 0.0L;
 
             for (const auto& row : Y_ref)
@@ -1580,6 +1624,29 @@ namespace {
             report("Long double ordinario", Y_LD);
 
             std::cout << std::defaultfloat << std::setprecision(6);
+
+            std::cout << "\nTempi di esecuzione (s)\n"
+                << "Double ordinario : " << seconds(t0, t1) << '\n'
+                << "Prodotti fusi    : " << seconds(t4, t5) << '\n'
+                << "Totale prodotti  : " << seconds(t0, t5) << "\n\n";
+
+            const auto t_round_end = Clock::now();
+
+            std::cout << "Tempo intero round : "
+                    << seconds(t_round_start, t_round_end)
+                    << " s\n";
+
+            std::cout << "Generazione X : "
+                    << seconds(t_round_start, t_X_end)
+                    << " s\n";
+
+            std::cout << "Generazione A : "
+                    << seconds(t_X_end, t_gen_end)
+                    << " s\n";
+
+            std::cout << "Statistiche e report : "
+                    << seconds(t_test_end, t_round_end)
+                    << " s\n";
 
             d *= 2;
         }

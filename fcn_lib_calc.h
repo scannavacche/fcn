@@ -394,6 +394,13 @@ MatLD matrix_prodotto_matrix( // overload long double
     const MatLD& A,
     const MatLD& B);
 
+Mat matrix_prodotto_matrix_kahan(
+    const Mat& A, const Mat& B
+);
+MatLD matrix_prodotto_matrix_kahan( // overload long double
+    const MatLD& A, const MatLD& B
+);
+
 Vec matrix_prodotto_vector(
     const Mat& A, 
     const Vec& v);

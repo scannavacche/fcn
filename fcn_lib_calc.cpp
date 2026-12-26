@@ -1675,6 +1675,83 @@ namespace {
 
         return C;
     }
+
+    template<typename T>
+    MatT<T> matmul_kahan_ijk(
+        const MatT<T>& A,
+        const MatT<T>& B,
+        int rowsA,
+        int colsA,
+        int colsB
+    )
+    {
+        MatT<T> C = matrix_build_zero<T>(rowsA, colsB);
+
+        for (int i = 0; i < rowsA; ++i) {
+
+            const VecT<T>& rowA = A[i];
+            VecT<T>& rowC = C[i];
+
+            for (int j = 0; j < colsB; ++j) {
+
+                T sum = T{0};
+                T corr = T{0};
+
+                for (int k = 0; k < colsA; ++k) {
+
+                    const T q = rowA[k] * B[k][j];
+
+                    const T y = q - corr;
+                    const T t = sum + y;
+
+                    corr = (t - sum) - y;
+                    sum = t;
+                }
+
+                rowC[j] = sum;
+            }
+        }
+
+        return C;
+    }
+    template<typename T>
+    MatT<T> matmul_kahan_ikj(
+        const MatT<T>& A,
+        const MatT<T>& B,
+        int rowsA,
+        int colsA,
+        int colsB
+    )
+    {
+        MatT<T> C = matrix_build_zero<T>(rowsA, colsB);
+        VecT<T> corr(colsB, T{0});
+
+        for (int i = 0; i < rowsA; ++i) {
+
+            const VecT<T>& rowA = A[i];
+            VecT<T>& rowC = C[i];
+
+            std::fill(corr.begin(), corr.end(), T{0});
+
+            for (int k = 0; k < colsA; ++k) {
+
+                const T aik = rowA[k];
+                const VecT<T>& rowB = B[k];
+
+                for (int j = 0; j < colsB; ++j) {
+
+                    const T q = aik * rowB[j];
+                    const T y = q - corr[j];
+                    const T t = rowC[j] + y;
+
+                    corr[j] = (t - rowC[j]) - y;
+                    rowC[j] = t;
+                }
+            }
+        }
+
+        return C;
+    }
 } // namespace anonimo
 
 
@@ -1767,6 +1844,39 @@ MatLD matrix_prodotto_matrix(
     return matmul_ikj(A, B, rowsA, colsA, colsB);
 }
 
+Mat matrix_prodotto_matrix_kahan(
+    const Mat& A, const Mat& B
+)
+{
+    const int rowsA = A.size();
+    const int colsA = A[0].size();
+    const int rowsB = B.size();
+    const int colsB = B[0].size();
+
+    if (colsA != rowsB)
+        throw std::invalid_argument(
+            "matrix_prodotto_matrix_kahan: dimensioni incompatibili"
+        );
+
+    return matmul_kahan_ikj(A, B, rowsA, colsA, colsB);
+}
+
+MatLD matrix_prodotto_matrix_kahan(
+    const MatLD& A, const MatLD& B
+)
+{
+    const int rowsA = A.size();
+    const int colsA = A[0].size();
+    const int rowsB = B.size();
+    const int colsB = B[0].size();
+
+    if (colsA != rowsB)
+        throw std::invalid_argument(
+            "matrix_prodotto_matrix_kahan: dimensioni incompatibili"
+        );
+
+    return matmul_kahan_ikj(A, B, rowsA, colsA, colsB);
+}
 
 Vec matrix_prodotto_vector(
     const Mat& A, 
