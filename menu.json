@@ -326,6 +326,12 @@
         },
         {
           "key": 13,
+          "label": "Accuratezza della Norma di Frobenius in Hi-Dimension",
+          "action": "JL_FNorm",
+          "enabled": true
+        },
+        {
+          "key": 14,
           "label": "Verifica di condizionamento",
           "action": "JL_ErrCond",
           "enabled": true

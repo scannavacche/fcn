@@ -1197,7 +1197,133 @@ namespace {
 
     }
 
-    
+    void JL_test_norma_F(
+        int k,
+        int d,
+        unsigned seed_A,
+        JLMatrixDistribution distribution,
+        int sparse_s,
+        const std::string& titolo)
+    {
+        const Mat A = matrix_random_jl(
+            k, d, distribution, seed_A, sparse_s);
+
+        // 1. Norma diretta: implementazione attuale
+        const double F_dir = matrix_calcola_norma(-1, A);
+
+        // 2. Sommatoria compensata di Kahan
+        //double sum_K = 0.0;
+        //double corr_K = 0.0;
+        const double F_K = matrix_calcola_norma(-2, A);
+
+        // 3. Sommatoria in precisione estesa
+        long double sum_LD = 0.0L;
+
+        // 5. Riferimento analitico per matrici discrete
+        std::size_t nnz = 0;
+        long double a = 0.0L;
+
+        for (const auto& row : A) {
+            for (double val : row) {
+
+                const double q = val * val;
+
+                // Kahan
+                //const double y = q - corr_K;
+                //const double t = sum_K + y;
+                //corr_K = (t - sum_K) - y;
+                //sum_K = t;
+
+                // Precisione estesa, anche nel prodotto
+                const long double v =
+                    static_cast<long double>(val);
+
+                sum_LD += v * v;
+
+                // Conteggio degli elementi non nulli
+                if (val != 0.0) {
+                    ++nnz;
+                    a = std::abs(v);
+                }
+            }
+        }
+
+        // const double F_K = std::sqrt(sum_K);
+        const long double F_LD = std::sqrt(sum_LD);
+
+        // 4. Norma spettrale
+        Vec sigma;
+
+        if (svd_valori_singolari(A, sigma, false) != 0) {
+            std::cout << "SVD non convergente\n";
+            return;
+        }
+
+        long double sum_SVD = 0.0L;
+
+        for (double s : sigma) {
+            const long double v =
+                static_cast<long double>(s);
+
+            sum_SVD += v * v;
+        }
+
+        const long double F_SVD = std::sqrt(sum_SVD);
+
+        // Riferimento: dati effettivamente rappresentati
+        const bool discreta =
+            distribution != JLMatrixDistribution::Gaussian;
+
+        const long double F_ref = discreta
+            ? a * std::sqrt(static_cast<long double>(nnz))
+            : F_LD;
+
+        // Report
+        std::cout << "\n" << titolo << "\n"
+                << "k             : " << k << "\n"
+                << "d             : " << d << "\n"
+                << "seed_A        : " << seed_A << "\n"
+                << "nnz           : " << nnz << "\n"
+                << "Bit double    : "
+                << std::numeric_limits<double>::digits << "\n"
+                << "Bit long double: "
+                << std::numeric_limits<long double>::digits
+                << "\n\n";
+
+        std::cout << std::scientific
+                << std::setprecision(18);
+
+        std::cout << "Riferimento   : "
+                << (discreta ? "Analitico" : "Long double")
+                << "\n";
+
+        std::cout << "Norma rif.    : " << F_ref << "\n\n";
+
+        auto report = [&](const std::string& nome,
+                        long double F) {
+
+            const long double err = F - F_ref;
+
+            std::cout << nome << "\n"
+                    << "  Norma       : " << F << "\n"
+                    << "  Err. con segno: " << err << "\n"
+                    << "  Err. assoluto : "
+                    << std::abs(err) << "\n"
+                    << "  Err. relativo : "
+                    << std::abs(err) / F_ref << "\n";
+        };
+
+        if (F_ref > 0.0L) {
+            report("Diretta", F_dir);
+            report("Kahan", F_K);
+            report("Long double", F_LD);
+            report("Spettrale", F_SVD);
+        }
+
+        std::cout << std::defaultfloat
+                << std::setprecision(6);
+    }
+
     void Gershgorin_execute(Mat& A){
 
         auto rows = linear_gershgorin_disks_rows(A);
@@ -7592,6 +7718,34 @@ namespace {
         fcn_form::wait_report();
     }
 
+    void JL_Check_FNorm()
+    {
+        clear_screen();
+
+        const int k = 413;
+        int d = 16000;
+        const unsigned seed_A = 70000;
+
+        const JLMatrixDistribution distribution = JLMatrixDistribution::Gaussian;
+        const int sparse_s = 3;
+
+        const double eta =
+            std::numeric_limits<double>::epsilon() / 2.0;
+
+        JL_test_norma_F(k, d, seed_A, JLMatrixDistribution::Gaussian, 0, "Gaussiana");
+        fcn_form::wait_report();
+
+        JL_test_norma_F(k, d, seed_A, JLMatrixDistribution::Rademacher, 1, "di Rademacher");
+        fcn_form::wait_report();
+
+        JL_test_norma_F(k, d, seed_A, JLMatrixDistribution::Sparse, sparse_s, "di Achlioptas (sparse s=3)");
+        fcn_form::wait_report();
+
+        JL_test_norma_F(k, d, seed_A, JLMatrixDistribution::Sparse, 10, "di Achlioptas mod (sparse s=10)");
+        fcn_form::wait_report();
+        
+    }
+
     void JL_Condizionamento()
     {
         clear_screen();
@@ -7609,13 +7763,13 @@ namespace {
         JL_condizionamento_core(k, d, seed_A, JLMatrixDistribution::Gaussian, 0, eta, "Gaussiana");
         fcn_form::wait_report();
 
-        JL_condizionamento_core(k, d, seed_A,  JLMatrixDistribution::Rademacher, 1, eta, "di Rademacher");
+        JL_condizionamento_core(k, d, seed_A, JLMatrixDistribution::Rademacher, 1, eta, "di Rademacher");
         fcn_form::wait_report();
 
-        JL_condizionamento_core(k, d, seed_A,  JLMatrixDistribution::Sparse, sparse_s, eta, "di Achlioptas (sparse s=3)");
+        JL_condizionamento_core(k, d, seed_A, JLMatrixDistribution::Sparse, sparse_s, eta, "di Achlioptas (sparse s=3)");
         fcn_form::wait_report();
 
-        JL_condizionamento_core(k, d, seed_A,  JLMatrixDistribution::Sparse, 10, eta, "di Achlioptas mod (sparse s=10)");
+        JL_condizionamento_core(k, d, seed_A, JLMatrixDistribution::Sparse, 10, eta, "di Achlioptas mod (sparse s=10)");
         fcn_form::wait_report();
     }
 
@@ -7804,6 +7958,7 @@ namespace {
             {"PCA_JL_BENCH",    JL_benchmark_PCA},      // form ok
             {"PCA_JL_COSINE",   JL_Cosine_PCA},         //straight 
             {"PCA_JL_NN",       JL_Nearest_PCA},        //straight 
+            {"JL_FNorm",        JL_Check_FNorm},        //straight 
             {"JL_ErrCond",      JL_Condizionamento},    //straight 
             {"PCA_JL_Chess",    JL_Chess},              //straight 
             {"sandbox",         sandbox}

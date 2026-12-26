@@ -1271,6 +1271,21 @@ double matrix_calcola_norma(
                 }
                 return std::sqrt(sum_squares);
             }
+        case -2: // Norma di Frobenius con compensazione di  Kahan
+            { 
+                double sum = 0.0;
+                double corr = 0.0;
+
+                for (const auto& row : A) {
+                    for (double val : row) {
+                        const double y = val * val - corr;
+                        const double t = sum + y;
+                        corr = (t - sum) - y;
+                        sum = t;
+                    }
+                }
+                return std::sqrt(sum);
+            }
         default:
             throw std::invalid_argument("Norma non supportata");
     }
