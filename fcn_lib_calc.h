@@ -328,6 +328,22 @@ double matrix_calcola_norma(
     int norma,
     const Mat& A);
 
+//
+// cast di un tipo nell'altro, va specificato solo quello di destinazione
+// quello di origine e' a carico del compilatore
+//
+template<typename T, typename U>
+MatT<T> matrix_cast(const MatT<U>& A)
+{
+    MatT<T> B;
+    B.reserve(A.size());
+
+    for (const auto& row : A)
+        B.emplace_back(row.begin(), row.end());
+
+    return B;
+}
+
 Mat matrix_centra_su_media(
     const Mat& A, 
     const Vec& avg_vec,
@@ -374,6 +390,9 @@ Mat matrix_prodotto_coeff(
 Mat matrix_prodotto_matrix(
     const Mat& A, 
     const Mat& B);
+MatLD matrix_prodotto_matrix( // overload long double
+    const MatLD& A,
+    const MatLD& B);
 
 Vec matrix_prodotto_vector(
     const Mat& A, 

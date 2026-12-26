@@ -1636,7 +1636,7 @@ namespace {
     {
         // MatT<T> C(rowsA, VecT<T>(colsB, T{0}));
         MatT<T> C = matrix_build_zero<T>(rowsA, colsB);
-        
+
         // Prodotto esterno: (m x 1) * (1 x p)
 
         if (colsA == 1) {
@@ -1747,6 +1747,24 @@ Mat matrix_prodotto_matrix(
     return matmul_ikj(A, B, rowsA, colsA, colsB);
 
 #endif
+}
+
+MatLD matrix_prodotto_matrix(
+    const MatLD& A,
+    const MatLD& B)
+{
+    int rowsA = A.size();
+    int colsA = A[0].size();
+    int rowsB = B.size();
+    int colsB = B[0].size();
+
+    if (colsA != rowsB) {
+        throw std::runtime_error(
+            "Dimensioni incompatibili per il prodotto matrici"
+        );
+    }
+
+    return matmul_ikj(A, B, rowsA, colsA, colsB);
 }
 
 

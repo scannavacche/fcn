@@ -1357,7 +1357,10 @@ namespace {
 
             Mat Y_K(n, Vec(k, 0.0));
 
-            MatLD Y_LD(n, VecLD(k, 0.0L));
+            const MatLD Y_LD = matrix_prodotto_matrix(
+                matrix_cast<long double>(X),
+                matrix_cast<long double>(matrix_trasposta(A))
+            );
             MatLD Y_ref(n, VecLD(k, 0.0L));
 
             for (int i = 0; i < n; ++i) {
@@ -1366,7 +1369,7 @@ namespace {
                     double sum_K = 0.0;
                     double corr_K = 0.0;
 
-                    long double sum_LD = 0.0L;
+                    // long double sum_LD = 0.0L;
 
                     long double sum_ref = 0.0L;
                     long double corr_ref = 0.0L;
@@ -1391,7 +1394,7 @@ namespace {
 
                         // Long double ordinario
 
-                        sum_LD += q_LD;
+                        // sum_LD += q_LD;
 
                         // Long double compensato
 
@@ -1403,7 +1406,7 @@ namespace {
                     }
 
                     Y_K[i][l] = sum_K;
-                    Y_LD[i][l] = sum_LD;
+                    // Y_LD[i][l] = sum_LD;
                     Y_ref[i][l] = sum_ref;
                 }
             }
