@@ -832,5 +832,6 @@ struct MenuItem {
 
 void wait_return_to_menu(bool bypass_waitakey); 
 
+void JL_condizionamento_test();
 
 #endif

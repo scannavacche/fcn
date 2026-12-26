@@ -1041,7 +1041,163 @@ namespace {
         f << "</svg>\n";
     }
 
+    void JL_condizionamento_core(
+        //
+        // core helper di JL_Condizionamento
+        //
+        const int k, 
+        int d, 
+        const unsigned seed_A, 
+        const JLMatrixDistribution distribution, 
+        const int sparse_s,
+        const double eta, 
+        const std::string &distr_name
+    )
+    {
+        clear_screen();
+        
+        for (int i_round = 0; i_round<6; i_round++) {
 
+                // 1 - Generazione della matrice JL
+
+            const auto t0 = std::chrono::steady_clock::now();
+
+            const Mat A = matrix_random_jl(
+                k, d, distribution, seed_A, sparse_s);
+
+            const auto t1 = std::chrono::steady_clock::now();
+
+            // 2 - Norma di Frobenius
+
+            const double norma_F = matrix_calcola_norma(-1, A);
+
+            // 3 - Calcolo diretto dei valori singolari
+
+            Vec sigma;
+
+            const auto t2 = std::chrono::steady_clock::now();
+
+            const int esito = svd_valori_singolari(A, sigma, false);
+
+            const auto t3 = std::chrono::steady_clock::now();
+
+            if (esito != 0 || sigma.size() != static_cast<std::size_t>(k))
+            {
+                std::cerr << "Errore nel calcolo dello spettro\n";
+                fcn_form::wait_report();
+                return;
+            }
+
+            // 4 - Controllo dello spettro
+
+            for (double s : sigma)
+            {
+                if (!std::isfinite(s) || s < 0.0)
+                {
+                    std::cerr << "Valore singolare non valido\n";
+                    fcn_form::wait_report();
+                    return;
+                }
+            }
+
+            // ALGLIB restituisce gia' lo spettro in ordine decrescente
+
+            const double sigma_max = sigma.front();
+            const double sigma_min = sigma.back();
+
+            // 5 - Rango numerico
+
+            const double tau = std::max(k, d) * eta * sigma_max;
+
+            int rango_num = 0;
+
+            for (double s : sigma)
+                if (s > tau)
+                    ++rango_num;
+
+            // 6 - Controllo energetico dello spettro
+
+            double energia = 0.0;
+
+            for (double s : sigma)
+                energia += s * s;
+
+            const double norma_F_spettrale = std::sqrt(energia);
+
+            const double err_F = std::abs(norma_F - norma_F_spettrale);
+
+            // 7 - Tempi
+
+            const double tempo_gen =
+                std::chrono::duration<double>(t1 - t0).count();
+
+            const double tempo_svd =
+                std::chrono::duration<double>(t3 - t2).count();
+
+            // 8 - Report
+
+            std::cout << "\nJL - Errore numerico e condizionamento\n"
+                    << "\nDistribuzione : "
+                    << distr_name
+                    << "\nk             : " << k
+                    << "\nd             : " << d
+                    << "\nd/k           : " << double(d) / k
+                    << "\nseed_A        : " << seed_A
+                    << "\n";
+
+            std::cout << std::scientific << std::setprecision(10);
+
+            std::cout << "\neta           : " << eta
+                    << "\nNorma 2       : " << sigma_max
+                    << "\nNorma F       : " << norma_F
+                    << "\nNorma F spett.: " << norma_F_spettrale
+                    << "\nErrore F ass. : " << err_F;
+
+            if (norma_F > 0.0)
+                std::cout << "\nErrore F rel. : " << err_F / norma_F;
+
+            std::cout << "\nNorma F^2 / d : " << norma_F * norma_F / d
+                    << "\n"
+                    << "\nSigma max     : " << sigma_max
+                    << "\nSigma min     : " << sigma_min
+                    << "\nSoglia tau    : " << tau
+                    << "\nRango numerico: " << rango_num
+                    << " / " << k;
+
+            if (rango_num == k)
+            {
+                std::cout << "\nK_2           : "
+                        << sigma_max / sigma_min;
+            }
+            else if (rango_num > 0)
+            {
+                const double sigma_min_sign = sigma[rango_num - 1];
+
+                std::cout << "\nSigma min sig.: " << sigma_min_sign
+                        << "\nK_2 troncato  : "
+                        << sigma_max / sigma_min_sign
+                        << "\nRango pieno per righe NON rilevato";
+            }
+            else
+            {
+                std::cout << "\nK_2 non definito: rango numerico nullo";
+            }
+
+            std::cout << std::fixed << std::setprecision(6)
+                    << "\n"
+                    << "\nTempo gen. (s): " << tempo_gen
+                    << "\nTempo SVD  (s): " << tempo_svd
+                    << "\n";
+
+            std::cout << std::defaultfloat << std::setprecision(6);
+
+            d = d*2;
+
+        }
+
+    }
+
+    
     void Gershgorin_execute(Mat& A){
 
         auto rows = linear_gershgorin_disks_rows(A);
@@ -7436,10 +7592,33 @@ namespace {
         fcn_form::wait_report();
     }
 
-    void JL_Condizionamento() {
+    void JL_Condizionamento()
+    {
+        clear_screen();
 
+        const int k = 413;
+        int d = 500;
+        const unsigned seed_A = 70000;
+
+        const JLMatrixDistribution distribution = JLMatrixDistribution::Gaussian;
+        const int sparse_s = 3;
+
+        const double eta =
+            std::numeric_limits<double>::epsilon() / 2.0;
+
+        JL_condizionamento_core(k, d, seed_A, JLMatrixDistribution::Gaussian, 0, eta, "Gaussiana");
+        fcn_form::wait_report();
+
+        JL_condizionamento_core(k, d, seed_A,  JLMatrixDistribution::Rademacher, 1, eta, "di Rademacher");
+        fcn_form::wait_report();
+
+        JL_condizionamento_core(k, d, seed_A,  JLMatrixDistribution::Sparse, sparse_s, eta, "di Achlioptas (sparse s=3)");
+        fcn_form::wait_report();
+
+        JL_condizionamento_core(k, d, seed_A,  JLMatrixDistribution::Sparse, 10, eta, "di Achlioptas mod (sparse s=10)");
+        fcn_form::wait_report();
     }
-    
+
     void JL_Chess() {
         JLChessParams params;
         while (JL_CHESS_form::prompt(params)) {

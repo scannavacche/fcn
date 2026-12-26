@@ -13,6 +13,7 @@
 #include <matplot/matplot.h>
 #include "fcn_lib_calc.h"
 #include "fcn_lib_jl_files.h"
+#include "svd_qr.h"
 
 #include "gn_menu.h"
 #include "gn_entry.h"
@@ -3649,6 +3650,129 @@ figure_handle matplot_table_init (
     return fig;
 }
 
+
+void JL_condizionamento_test(){
+        clear_screen();
+
+        auto collaudo = [](const std::string& titolo,
+                        const Mat& A,
+                        const Vec& sigma_attesi)
+        {
+            std::cout << "\n" << titolo << "\n";
+
+            Vec sigma;
+
+            if (svd_valori_singolari(A, sigma, false) != 0)
+            {
+                std::cerr << "SVD non convergente\n";
+                return;
+            }
+
+            if (sigma.size() != sigma_attesi.size())
+            {
+                std::cerr << "Dimensione spettro non corretta\n";
+                return;
+            }
+
+            std::cout << std::scientific
+                    << std::setprecision(16);
+
+            for (std::size_t i = 0; i < sigma.size(); ++i)
+            {
+                const double atteso = sigma_attesi[i];
+                const double err_abs = std::abs(sigma[i] - atteso);
+
+                std::cout << "sigma[" << i << "]"
+                        << "\n  atteso    = " << atteso
+                        << "\n  calcolato = " << sigma[i]
+                        << "\n  err. abs. = " << err_abs;
+
+                if (atteso > 0.0)
+                    std::cout << "\n  err. rel. = "
+                            << err_abs / atteso;
+
+                std::cout << "\n";
+            }
+
+            std::cout << std::defaultfloat
+                    << std::setprecision(6);
+        };
+
+        // Test 1 - Isometria sul complemento del nucleo
+
+        collaudo(
+            "Test 1 - Isometria",
+            {
+                {1, 0, 0, 0, 0},
+                {0, 1, 0, 0, 0},
+                {0, 0, 1, 0, 0}
+            },
+            {1, 1, 1}
+        );
+
+        // Test 2 - Matrice moderatamente condizionata
+
+        collaudo(
+            "Test 2 - Condizionamento moderato",
+            {
+                {4, 0, 0, 0, 0},
+                {0, 2, 0, 0, 0},
+                {0, 0, 1, 0, 0}
+            },
+            {4, 2, 1}
+        );
+
+        // Test 3 - Matrice fortemente mal condizionata
+
+        collaudo(
+            "Test 3 - Forte mal condizionamento",
+            {
+                {1, 0,    0,     0, 0},
+                {0, 1e-4, 0,     0, 0},
+                {0, 0,    1e-10, 0, 0}
+            },
+            {1, 1e-4, 1e-10}
+        );
+
+        // Test 4 - Rango ridotto, riga nulla
+
+        collaudo(
+            "Test 4 - Rango ridotto",
+            {
+                {1, 0, 0, 0, 0},
+                {0, 1, 0, 0, 0},
+                {0, 0, 0, 0, 0}
+            },
+            {1, 1, 0}
+        );
+
+        // Test 5 - Rango ridotto, righe dipendenti
+
+        collaudo(
+            "Test 5 - Righe linearmente dipendenti",
+            {
+                {1, 1, 0, 0, 0},
+                {1, 1, 0, 0, 0},
+                {0, 0, 1, 0, 0}
+            },
+            {2, 1, 0}
+        );
+
+        // Test 6 - Righe quasi linearmente dipendenti
+
+        const double a = 1.0 - 1e-10;
+
+        collaudo(
+            "Test 6 - Righe quasi linearmente dipendenti",
+            {
+                {1, a, 0, 0, 0},
+                {a, 1, 0, 0, 0},
+                {0, 0, 1, 0, 0}
+            },
+            {1.0 + a, 1.0, 1.0 - a}
+        );
+
+}
 
 // questa la teniamo sino ad implementazione di entry per i form delle procedure
 
