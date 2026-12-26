@@ -10,4 +10,10 @@ using Mat = std::vector<Vec>;
 int svd_bidiagonale(const Mat& B_in, Mat& Ub, Mat& VTb, Vec& sigma,
                     bool verbose = true);
 
+int svd_valori_singolari(
+    const Mat& A,
+    Vec& sigma,
+    bool verbose = true);
+
 #endif
+

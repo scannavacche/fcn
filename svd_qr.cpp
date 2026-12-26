@@ -167,3 +167,35 @@ int svd_bidiagonale(const Mat& B_in, Mat& Ub, Mat& VTb, Vec& sigma,
 
     return 0;
 }
+
+int svd_valori_singolari(
+    const Mat& A,
+    Vec& sigma,
+    bool verbose)
+{
+    real_2d_array B = to_alglib(A, verbose);
+    real_2d_array U, VT;
+    real_1d_array w;
+
+    bool ok = rmatrixsvd(
+        B,
+        B.rows(),
+        B.cols(),
+        0,          // U non richiesta
+        0,          // VT non richiesta
+        2,          // privilegia prestazioni
+        w,
+        U,
+        VT
+    );
+
+    if (!ok)
+    {
+        sigma.clear();
+        return 1;
+    }
+
+    sigma = from_alglib(w);
+
+    return 0;
+}

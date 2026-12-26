@@ -326,6 +326,12 @@
         },
         {
           "key": 13,
+          "label": "Verifica di condizionamento",
+          "action": "JL_ErrCond",
+          "enabled": true
+        },
+        {
+          "key": 16,
           "label": "Salve Professor Falken, la solita partita a scacchi?",
           "action": "PCA_JL_Chess",
           "enabled": true

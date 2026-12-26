@@ -7436,6 +7436,10 @@ namespace {
         fcn_form::wait_report();
     }
 
+    void JL_Condizionamento() {
+
+    }
+    
     void JL_Chess() {
         JLChessParams params;
         while (JL_CHESS_form::prompt(params)) {
@@ -7621,6 +7625,7 @@ namespace {
             {"PCA_JL_BENCH",    JL_benchmark_PCA},      // form ok
             {"PCA_JL_COSINE",   JL_Cosine_PCA},         //straight 
             {"PCA_JL_NN",       JL_Nearest_PCA},        //straight 
+            {"JL_ErrCond",      JL_Condizionamento},    //straight 
             {"PCA_JL_Chess",    JL_Chess},              //straight 
             {"sandbox",         sandbox}
             };
