@@ -8138,8 +8138,335 @@ namespace {
 
     void JL_Errore_Distanze() {
 
-    }
+        const int n = 160;
+        const int d = 1000;
+        const int k = 413;
 
+        const unsigned seed_X = 42;
+        const unsigned seed_A = 70000;
+
+        const long double eps = 0.30L;
+
+        clear_screen();
+        std::cout << "Inizio elaborazione..." << std::endl;
+
+        const auto [X, labels] = genera_cluster(n, d, seed_X);
+
+        const Mat A = matrix_random_jl(
+            k, d, JLMatrixDistribution::Gaussian, seed_A, 0
+        );
+
+        const Mat At = matrix_trasposta(A);
+
+        // Proiezione double ordinaria
+
+        const Mat Y_D = matrix_prodotto_matrix(X, At);
+
+        // Proiezione di riferimento: LD Kahan
+
+        const MatLD Y_ref = matrix_prodotto_matrix_kahan(
+            matrix_cast<long double>(X),
+            matrix_cast<long double>(At)
+        );
+
+        // Distanza quadratica in LD con somma compensata.
+        // La conversione precede la sottrazione.
+
+        const auto dist2 = [](const auto& a, const auto& b) {
+
+            long double sum = 0.0L;
+            long double corr = 0.0L;
+
+            for (std::size_t h = 0; h < a.size(); ++h) {
+
+                const long double diff =
+                    static_cast<long double>(a[h]) -
+                    static_cast<long double>(b[h]);
+
+                const long double q = diff * diff;
+
+                const long double y = q - corr;
+                const long double t = sum + y;
+
+                corr = (t - sum) - y;
+                sum = t;
+            }
+
+            return sum;
+        };
+
+        // Statistiche sulle coppie
+
+        int pairs = 0;
+        int coincidenti = 0;
+
+        int fail_D = 0;
+        int fail_ref = 0;
+        int flips = 0;
+
+        int imax = -1;
+        int jmax = -1;
+
+        long double max_err_R = 0.0L;
+        long double sum_err_R2 = 0.0L;
+
+        long double max_distorsione = 0.0L;
+
+        long double R_D_maxerr = 0.0L;
+        long double R_ref_maxerr = 0.0L;
+
+        long double min_margine =
+            std::numeric_limits<long double>::infinity();
+
+        // Parametri della maggiorazione teorica
+
+        const long double eta =
+            std::numeric_limits<double>::epsilon() / 2.0L;
+
+        const long double gamma_d =
+            (d * eta) / (1.0L - d * eta);
+
+        const long double F_A =
+            matrix_calcola_norma(-2, A);
+
+        // Norme delle righe di X
+
+        const Vec zero_X(d, 0.0);
+
+        VecLD norm_X(n, 0.0L);
+
+        for (int i = 0; i < n; ++i) {
+            norm_X[i] = std::sqrt(dist2(X[i], zero_X));
+        }
+
+        // Errori sulle coordinate proiettate
+
+        MatLD E = matrix_build_zero<long double>(n, k);
+
+        for (int i = 0; i < n; ++i) {
+            for (int l = 0; l < k; ++l) {
+                E[i][l] =
+                    static_cast<long double>(Y_D[i][l]) -
+                    Y_ref[i][l];
+            }
+        }
+
+        // Statistiche delle maggiorazioni
+
+        long double max_zeta_obs = 0.0L;
+        long double max_zeta_teo = 0.0L;
+
+        long double max_bound_obs = 0.0L;
+        long double max_bound_teo = 0.0L;
+
+        long double max_ratio_obs = 0.0L;
+        long double max_ratio_teo = 0.0L;
+
+        int violazioni_obs = 0;
+        int violazioni_teo = 0;
+        int violazioni_zeta = 0;
+
+        //  fine  Parametri della maggiorazione teorica
+
+        for (int i = 0; i < n; ++i) {
+
+            for (int j = i + 1; j < n; ++j) {
+
+                const long double DX = dist2(X[i], X[j]);
+
+                if (DX == 0.0L) {
+                    ++coincidenti;
+                    continue;
+                }
+
+                ++pairs;
+
+                const long double R_D =
+                    dist2(Y_D[i], Y_D[j]) / DX;
+
+                const long double R_ref =
+                    dist2(Y_ref[i], Y_ref[j]) / DX;
+
+                // Effetto dell'errore numerico
+
+                const long double err_R =
+                    std::abs(R_D - R_ref);
+
+                // Errore sulla differenza delle proiezioni
+
+                const long double norm_v = std::sqrt(DX);
+
+                const long double norm_e =
+                    std::sqrt(dist2(E[i], E[j]));
+
+                // Zeta osservato e maggiorazione teorica
+
+                const long double zeta_obs =
+                    norm_e / norm_v;
+
+                const long double zeta_teo =
+                    gamma_d * F_A *
+                    (norm_X[i] + norm_X[j]) / norm_v;
+
+                // Maggiorazioni dell'errore sul rapporto R
+
+                const long double sqrt_R =
+                    std::sqrt(R_ref);
+
+                const long double bound_obs =
+                    2.0L * sqrt_R * zeta_obs +
+                    zeta_obs * zeta_obs;
+
+                const long double bound_teo =
+                    2.0L * sqrt_R * zeta_teo +
+                    zeta_teo * zeta_teo;
+
+                // Massimi sulle coppie
+
+                max_zeta_obs = std::max(max_zeta_obs, zeta_obs);
+                max_zeta_teo = std::max(max_zeta_teo, zeta_teo);
+
+                max_bound_obs = std::max(max_bound_obs, bound_obs);
+                max_bound_teo = std::max(max_bound_teo, bound_teo);
+
+                // Saturazione delle maggiorazioni
+
+                if (bound_obs > 0.0L) {
+                    max_ratio_obs =
+                        std::max(max_ratio_obs, err_R / bound_obs);
+                }
+
+                if (bound_teo > 0.0L) {
+                    max_ratio_teo =
+                        std::max(max_ratio_teo, err_R / bound_teo);
+                }
+
+                // Verifica numerica delle disuguaglianze
+
+                if (zeta_obs > zeta_teo) ++violazioni_zeta;
+
+                if (err_R > bound_obs) ++violazioni_obs;
+                if (err_R > bound_teo) ++violazioni_teo;
+
+                // fine Errore sulla differenza delle proiezioni                
+
+                sum_err_R2 += err_R * err_R;
+
+                if (imax < 0 || err_R > max_err_R) {
+
+                    max_err_R = err_R;
+
+                    imax = i;
+                    jmax = j;
+
+                    R_D_maxerr = R_D;
+                    R_ref_maxerr = R_ref;
+                }
+
+                // Distorsione geometrica
+
+                const long double delta_D =
+                    std::abs(R_D - 1.0L);
+
+                const long double delta_ref =
+                    std::abs(R_ref - 1.0L);
+
+                max_distorsione =
+                    std::max(max_distorsione, delta_ref);
+
+                // Distanza dalla soglia JL
+
+                const long double margine =
+                    std::abs(delta_ref - eps);
+
+                min_margine =
+                    std::min(min_margine, margine);
+
+                // Confronto degli esiti JL
+
+                const bool ok_D = delta_D <= eps;
+                const bool ok_ref = delta_ref <= eps;
+
+                if (!ok_D)   ++fail_D;
+                if (!ok_ref) ++fail_ref;
+
+                if (ok_D != ok_ref) ++flips;
+            }
+        }
+
+        if (pairs == 0) {
+            std::cout << "\nNessuna coppia valida.\n";
+            fcn_form::wait_report();
+            return;
+        }
+
+        const long double rmse_R =
+            std::sqrt(sum_err_R2 / pairs);
+
+        // Report
+
+        std::cout
+            << "\nJL - Impatto dell'errore numerico sulle distanze\n"
+            << "\nDistribuzione : Gaussiana"
+            << "\nn             : " << n
+            << "\nd             : " << d
+            << "\nk             : " << k
+            << "\nseed_X        : " << seed_X
+            << "\nseed_A        : " << seed_A
+            << "\nepsilon       : " << eps
+            << "\nCoppie valide : " << pairs
+            << "\nCoincidenti   : " << coincidenti
+            << '\n';
+
+        std::cout << std::scientific << std::setprecision(18);
+
+        std::cout
+            << "\nErrore numerico sui rapporti R"
+            << "\nMax |R_D - R_ref| : " << max_err_R
+            << "\nRMSE R            : " << rmse_R
+            << "\nCoppia max errore : (" << imax
+            << ", " << jmax << ")"
+            << "\nR_D               : " << R_D_maxerr
+            << "\nR_ref             : " << R_ref_maxerr
+            << '\n';
+
+        std::cout
+            << "\nDistorsione geometrica e soglia JL"
+            << "\nMax |R_ref - 1|   : " << max_distorsione
+            << "\nMin margine eps   : " << min_margine
+            << "\nFallimenti D      : " << fail_D
+            << "\nFallimenti ref    : " << fail_ref
+            << "\nCambiamenti esito : " << flips
+            << '\n';
+
+        std::cout
+            << "\nMaggiorazioni dell'errore numerico\n"
+
+            << "\neta                : " << eta
+            << "\ngamma_d            : " << gamma_d
+            << "\nNorma Frobenius A  : " << F_A
+
+            << "\n\nMax zeta osservato : " << max_zeta_obs
+            << "\nMax zeta teorico   : " << max_zeta_teo
+
+            << "\n\nMax errore R       : " << max_err_R
+            << "\nMax bound osservato: " << max_bound_obs
+            << "\nMax bound teorico  : " << max_bound_teo
+
+            << "\n\nMax err/bound obs  : " << max_ratio_obs
+            << "\nMax err/bound teo  : " << max_ratio_teo
+
+            << "\n\nViolazioni zeta    : " << violazioni_zeta
+            << "\nViolazioni bound O : " << violazioni_obs
+            << "\nViolazioni bound T : " << violazioni_teo
+
+            << '\n';
+            
+        std::cout << std::defaultfloat
+                << std::setprecision(6);
+
+        fcn_form::wait_report();
+    }
     void JL_Chess() {
         JLChessParams params;
         while (JL_CHESS_form::prompt(params)) {
