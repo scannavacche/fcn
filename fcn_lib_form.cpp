@@ -5698,6 +5698,205 @@ bool prompt(JLPcaBenchParams& p) {
 }
 } // namespace JL_PCA_BENCH_form
 
+namespace JL_ERRORE_form {
+namespace {
+    using Member = int JLErroreParams::*;
+
+    struct Field {
+        const char* label;
+        const char* hint;
+        int width, min, max;
+        Member member;
+        unsigned mask; // bit 0..3 = prove 13.1..13.4
+        bool right;
+    };
+
+    // Una sola tabella ENTRY; i campi non pertinenti non vengono creati.
+    constexpr Field fields[] = {
+        {"k", "Dimensione della proiezione, non superiore a d iniziale.", 5, 1, 99999, &JLErroreParams::k, 15, false},
+        {"d iniziale", "Prima dimensione originaria.", 5, 1, 99999, &JLErroreParams::d_min, 15, false},
+        {"Numero di d", "Numero di dimensioni distinte (inclusa quella iniziale).", 2, 1, 20, &JLErroreParams::n_rounds, 15, false},
+        {"Fattore d", "Moltiplicatore intero tra dimensioni successive.", 2, 2, 10, &JLErroreParams::d_factor, 15, false},
+        {"seed A", "Seme di A, riutilizzato per ogni dimensione.", 9, 0, 999999999, &JLErroreParams::seed_A, 15, false},
+        {"n", "Numero di punti, pari per bilanciare i due cluster.", 4, 2, 1000, &JLErroreParams::n, 12, false},
+        {"seed X", "Seme del dataset, riutilizzato per ogni dimensione.", 9, 0, 999999999, &JLErroreParams::seed_X, 12, false},
+        {"eps %", "Tolleranza sulle distanze quadratiche: 30 = 0.30.", 2, 1, 99, &JLErroreParams::eps_pct, 8, false},
+        {"Gaussiana", "1: esegui; 0: escludi.", 1, 0, 1, &JLErroreParams::gaussian, 15, true},
+        {"Rademacher", "1: esegui; 0: escludi.", 1, 0, 1, &JLErroreParams::rademacher, 15, true},
+        {"Sparse s (1)", "0: escludi; 1: Rademacher; 3: Achlioptas.", 2, 0, 99, &JLErroreParams::sparse_s1, 15, true},
+        {"Sparse s (2)", "0: escludi; 10: sparse modificata.", 2, 0, 99, &JLErroreParams::sparse_s2, 15, true},
+    };
+
+    constexpr const char* titles[] = {
+        "13.1 - Accuratezza della norma di Frobenius",
+        "13.2 - Verifica del condizionamento",
+        "13.3 - Errore numerico del prodotto",
+        "13.4 - Impatto dell'errore sulle distanze"
+    };
+
+    struct Config {
+        int prova;
+        JLErroreParams initial;
+        std::vector<std::size_t> active;
+    };
+
+    int entry_value(const std::string& value) {
+        return value.empty() ? 0 : std::stoi(value);
+    }
+
+    JLErroreParams read_params(const std::string* values, const Config& cfg) {
+        auto p = cfg.initial;
+        for (std::size_t i = 0; i < cfg.active.size(); ++i)
+            p.*fields[cfg.active[i]].member = entry_value(values[i]);
+        return p;
+    }
+
+    // Stesso limite dimensionale dell'ENTRY d iniziale.
+    // Nessuna potenza in floating point e nessuna moltiplicazione in overflow.
+    int d_finale(const JLErroreParams& p) {
+        constexpr int limit = fields[1].max;
+        if (p.d_min < 1 || p.d_min > limit ||
+            p.n_rounds < 1 || p.d_factor < 2) return 0;
+        int d = p.d_min;
+        for (int i = 1; i < p.n_rounds; ++i) {
+            if (d > limit / p.d_factor) return 0;
+            d *= p.d_factor;
+        }
+        return d;
+    }
+
+    bool prepare(GnFormContext& c, void* data) {
+        const auto& cfg = *static_cast<const Config*>(data);
+        if (!c.fields || !c.values || c.field_count != cfg.active.size())
+            return false;
+        int left_row = 0, right_row = 0;
+        for (std::size_t i = 0; i < c.field_count; ++i) {
+            const auto& f = fields[cfg.active[i]];
+            const int row = f.right ? right_row++ : left_row++;
+            const int right = f.right ? 77 : 40;
+            c.fields[i] = GnEntrySpec{
+                c.layout.viewport.top + 2 + row,
+                right - f.width + 1,
+                GN_FIELD_BOUNDED_NATURAL,
+                static_cast<std::size_t>(f.width), static_cast<double>(f.min),
+                static_cast<double>(f.max), 1, c.layout.echo_row
+            };
+        }
+        return true;
+    }
+
+    void render(const GnFormContext& c, void* data) {
+        const auto& cfg = *static_cast<const Config*>(data);
+        const auto& l = c.layout;
+        const int w = l.terminal_columns - 1;
+        gn_screen_clear();
+        gn_screen_cursor_visible(0);
+        fcn_form::write(l.header_top, 1, titles[cfg.prova - 1], w, GN_SCREEN_TITLE);
+        fcn_form::write(l.header_top + 1, 3, "JL - Errore numerico e condizionamento", w - 3);
+        fcn_form::separator(l.top_separator_row, l.terminal_columns);
+        fcn_form::write(l.viewport.top, 4, "Parametri della campagna", 36);
+        fcn_form::write(l.viewport.top, 45, "Matrici JL", 32);
+
+        for (std::size_t i = 0; i < c.field_count; ++i) {
+            const auto& f = fields[cfg.active[i]];
+            const auto& e = c.fields[i];
+            const int left = f.right ? 45 : 4;
+            fcn_form::write(e.row, left, std::string(i == c.lab ? "> " : "  ") + f.label,
+                            e.column - left - 1);
+            fcn_form::write(e.row, e.column, fcn_form::field_value(c.values[i], e.length),
+                            static_cast<int>(e.length), GN_SCREEN_FIELD);
+        }
+
+        int last = 0;
+        try {
+            last = d_finale(read_params(c.values, cfg));
+        } catch (const std::exception&) {
+            // Durante l'editing un campo puo' non essere ancora valido.
+        }
+        fcn_form::write(l.viewport.top + 7, 45, "d finale (calcolata)", 24);
+        fcn_form::write(l.viewport.top + 7, 70,
+                        last ? std::to_string(last) : "n.d.", 8, GN_SCREEN_MESSAGE);
+
+        fcn_form::separator(l.bottom_separator_row, l.terminal_columns);
+        fcn_form::separator(l.status_separator_row, l.terminal_columns);
+        fcn_form::write(l.hint_row, 2, fields[cfg.active[c.lab]].hint, w - 1, GN_SCREEN_MESSAGE);
+        if (!c.message.empty())
+            fcn_form::write(l.echo_row, 2, c.message, w - 1, GN_SCREEN_ERROR);
+        fcn_form::write(l.status_top, 2, "ESC Menu    Frecce / TAB    F10 Esegui", w - 1, GN_SCREEN_STATUS);
+        gn_screen_flush();
+    }
+
+    GnFormChangeResult change(GnEntryCommand cmd, GnFormContext& c, void*) {
+        return fcn_form::change_linear(cmd, c);
+    }
+
+    bool validate(GnFormContext& c, void* data) {
+        const auto& cfg = *static_cast<const Config*>(data);
+        // I limiti dei singoli campi sono verificati da ENTRY.
+        for (std::size_t i = 0; i < c.field_count; ++i)
+            if (c.values[i].empty()) c.values[i] = "0";
+
+        const auto p = read_params(c.values, cfg);
+        auto reject = [&](Member field, const std::string& message) {
+            for (std::size_t i = 0; i < cfg.active.size(); ++i)
+                if (fields[cfg.active[i]].member == field) {
+                    c.lab = i;
+                    break;
+                }
+            c.message = message;
+            return false;
+        };
+
+        if (cfg.prova >= 3 && p.n % 2 != 0)
+            return reject(&JLErroreParams::n, "n deve essere pari.");
+        if (p.k > p.d_min)
+            return reject(&JLErroreParams::k, "k deve essere <= d iniziale.");
+        if (!d_finale(p))
+            return reject(&JLErroreParams::n_rounds,
+                          "La progressione supera d = " + std::to_string(fields[1].max) + ".");
+        if (!p.gaussian && !p.rademacher && !p.sparse_s1 && !p.sparse_s2)
+            return reject(&JLErroreParams::gaussian, "Selezionare almeno una matrice JL.");
+        return true;
+    }
+}
+
+bool prompt(JLErroreParams& p, int prova) {
+    if (prova < 1 || prova > 4) return false;
+    Config cfg{prova, p, {}};
+    std::vector<std::string> values;
+    for (std::size_t i = 0; i < sizeof(fields) / sizeof(fields[0]); ++i) {
+        if (fields[i].mask & (1u << (prova - 1))) {
+            cfg.active.push_back(i);
+            values.push_back(std::to_string(p.*fields[i].member));
+        }
+    }
+
+    GnFormRunSpec spec{};
+    spec.layout_options.header_rows = 2;
+    spec.layout_options.top_separator = true;
+    spec.layout_options.bottom_separator = true;
+    spec.layout_options.hint_line = true;
+    spec.layout_options.echo_line = true;
+    spec.layout_options.status_rows = 1;
+    spec.layout_options.min_viewport_rows = 10;
+    spec.layout_options.min_viewport_columns = 80;
+    spec.values = values.data();
+    spec.field_count = values.size();
+    spec.prepare = prepare;
+    spec.render = render;
+    spec.change = change;
+    spec.validate = validate;
+    spec.user_data = &cfg;
+    const auto result = gn_form_run_session(spec);
+
+    if (result == GN_FORM_RUN_ERROR)
+        std::cerr << "Impossibile aprire il form JL - Errore numerico.\n";
+    if (result != GN_FORM_RUN_ACCEPT) return false;
+    p = read_params(values.data(), cfg);
+    return true;
+}
+} // namespace JL_ERRORE_form
+
 namespace JL_CHESS_form {
 namespace {
     constexpr std::size_t count = 3;

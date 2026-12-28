@@ -1176,12 +1176,14 @@ namespace {
         const JLMatrixDistribution distribution, 
         const int sparse_s,
         const double eta, 
-        const std::string &distr_name
+        const std::string &distr_name,
+        const int n_rounds,
+        const int d_factor
     )
     {
         clear_screen();
         
-        for (int i_round = 0; i_round<6; i_round++) {
+        for (int i_round = 0; i_round < n_rounds; i_round++) {
 
                 // 1 - Generazione della matrice JL
 
@@ -1316,7 +1318,8 @@ namespace {
 
             std::cout << std::defaultfloat << std::setprecision(6);
 
-            d *= 2;
+            if (i_round + 1 < n_rounds)
+                d *= d_factor;
 
         }
 
@@ -1333,7 +1336,9 @@ namespace {
         const unsigned seed_A, 
         const JLMatrixDistribution distribution, 
         const int sparse_s,
-        const std::string &distr_name
+        const std::string &distr_name,
+        const int n_rounds,
+        const int d_factor
     )
     {
         clear_screen();
@@ -1344,7 +1349,7 @@ namespace {
             return std::chrono::duration<double>(to - from).count();
         };
 
-        for (int i_round = 0; i_round<6; i_round++) {
+        for (int i_round = 0; i_round < n_rounds; i_round++) {
 
             const auto t_round_start = Clock::now();
 
@@ -1648,7 +1653,8 @@ namespace {
                     << seconds(t_test_end, t_round_end)
                     << " s\n";
 
-            d *= 2;
+            if (i_round + 1 < n_rounds)
+                d *= d_factor;
         }
     }
 
@@ -1661,7 +1667,9 @@ namespace {
         const JLMatrixDistribution distribution, 
         const int sparse_s,
         const std::string &distr_name,
-        const long double eps
+        const long double eps,
+        const int n_rounds,
+        const int d_factor
     )
     {
         clear_screen();
@@ -1691,7 +1699,7 @@ namespace {
         };
 
 
-        for (int i_round=0; i_round<6; i_round++) {
+        for (int i_round=0; i_round < n_rounds; i_round++) {
 
             const auto [X, labels] = genera_cluster(n, d, seed_X);
 
@@ -1985,7 +1993,8 @@ namespace {
                 
             std::cout << std::defaultfloat
                     << std::setprecision(6);
-            d *=2;
+            if (i_round + 1 < n_rounds)
+                d *= d_factor;
         }
 
     }
@@ -8384,106 +8393,69 @@ namespace {
         fcn_form::wait_report();
     }
 
-    void JL_Check_FNorm()
+    // Un solo form e un solo dispatcher per le quattro action del cap. 13.
+    void JL_errore_run(int prova)
     {
-        clear_screen();
+        JLErroreParams p;
+        if (prova == 1) {
+            // Default storico della verifica Frobenius.
+            p.d_min = 16000;
+            p.n_rounds = 1;
+        }
+        const double eta = std::numeric_limits<double>::epsilon() / 2.0;
 
-        const int k = 413;
-        int d = 16000;
-        const unsigned seed_A = 70000;
+        while (JL_ERRORE_form::prompt(p, prova)) {
+            const auto run = [&](JLMatrixDistribution distribution, int sparse_s,
+                                 const std::string& name) {
+                switch (prova) {
+                    case 1: {
+                        clear_screen();
+                        int d = p.d_min;
+                        for (int i_round = 0; i_round < p.n_rounds; ++i_round) {
+                            JL_test_norma_F(p.k, d, p.seed_A, distribution, sparse_s, name);
+                            if (i_round + 1 < p.n_rounds)
+                                d *= p.d_factor;
+                        }
+                        break;
+                    }
+                    case 2:
+                        JL_condizionamento_core(p.k, p.d_min, p.seed_A,
+                            distribution, sparse_s, eta, name, p.n_rounds, p.d_factor);
+                        break;
+                    case 3:
+                        JL_errore_numerico_core(p.n, p.k, p.d_min, p.seed_X, p.seed_A,
+                            distribution, sparse_s, name, p.n_rounds, p.d_factor);
+                        break;
+                    case 4:
+                        JL_errore_distanze_core(p.n, p.k, p.d_min, p.seed_X, p.seed_A,
+                            distribution, sparse_s, name, p.eps_pct / 100.0L,
+                            p.n_rounds, p.d_factor);
+                        break;
+                }
+                fcn_form::wait_report();
+            };
 
-        // const JLMatrixDistribution distribution = JLMatrixDistribution::Gaussian;
-        // const int sparse_s = 3;
-        // std::string &dist_name
+            const auto run_sparse = [&](int sparse_s) {
+                if (sparse_s == 0) return;
+                const std::string name =
+                    std::string(sparse_s == 10 ? "di Achlioptas mod" : "di Achlioptas")
+                    + " (sparse s=" + std::to_string(sparse_s) + ")";
+                run(JLMatrixDistribution::Sparse, sparse_s, name);
+            };
 
-        JL_test_norma_F(k, d, seed_A, JLMatrixDistribution::Gaussian, 0, "Gaussiana");
-        fcn_form::wait_report();
-
-        JL_test_norma_F(k, d, seed_A, JLMatrixDistribution::Rademacher, 1, "di Rademacher");
-        fcn_form::wait_report();
-
-        JL_test_norma_F(k, d, seed_A, JLMatrixDistribution::Sparse, 3, "di Achlioptas (sparse s=3)");
-        fcn_form::wait_report();
-
-        JL_test_norma_F(k, d, seed_A, JLMatrixDistribution::Sparse, 10, "di Achlioptas mod (sparse s=10)");
-        fcn_form::wait_report();
-        
+            if (p.gaussian)
+                run(JLMatrixDistribution::Gaussian, 0, "Gaussiana");
+            if (p.rademacher)
+                run(JLMatrixDistribution::Rademacher, 1, "di Rademacher");
+            run_sparse(p.sparse_s1);
+            run_sparse(p.sparse_s2);
+        }
     }
 
-    void JL_Condizionamento()
-    {
-        clear_screen();
-
-        const int k = 413;
-        int d = 500;
-        const unsigned seed_A = 70000;
-
-        const JLMatrixDistribution distribution = JLMatrixDistribution::Gaussian;
-        const int sparse_s = 3;
-
-        const double eta =
-            std::numeric_limits<double>::epsilon() / 2.0;
-
-        // std::string &distr_name;
-
-        JL_condizionamento_core(k, d, seed_A, JLMatrixDistribution::Gaussian, 0, eta, "Gaussiana");
-        fcn_form::wait_report();
-
-        JL_condizionamento_core(k, d, seed_A, JLMatrixDistribution::Rademacher, 1, eta, "di Rademacher");
-        fcn_form::wait_report();
-
-        JL_condizionamento_core(k, d, seed_A, JLMatrixDistribution::Sparse, sparse_s, eta, "di Achlioptas (sparse s=3)");
-        fcn_form::wait_report();
-
-        JL_condizionamento_core(k, d, seed_A, JLMatrixDistribution::Sparse, 10, eta, "di Achlioptas mod (sparse s=10)");
-        fcn_form::wait_report();
-    }
-
-    void JL_Errore_Numerico() {
-        const int n = 160;
-        const int k = 413;
-        int d = 500;
-
-        const unsigned seed_X = 42;
-        const unsigned seed_A = 70000;
-
-        // const auto distribution = JLMatrixDistribution::Gaussian;
-        // const int sparse_s = 3;
-        // std::string &distr_name;
-
-        JL_errore_numerico_core(n,k,d,seed_X,seed_A, JLMatrixDistribution::Gaussian, 0,"Gaussiana");
-        fcn_form::wait_report();
-        JL_errore_numerico_core(n,k,d,seed_X,seed_A, JLMatrixDistribution::Rademacher, 1,"di Rademacher");
-        fcn_form::wait_report();
-        JL_errore_numerico_core(n,k,d,seed_X,seed_A, JLMatrixDistribution::Sparse, 3,"di Achlioptas (sparse s=3)");
-        fcn_form::wait_report();
-        JL_errore_numerico_core(n,k,d,seed_X,seed_A, JLMatrixDistribution::Sparse, 10,"di Achlioptas mod (sparse s=10)");
-        fcn_form::wait_report();
-    }
-
-    void JL_Errore_Distanze() {
-
-        const int n = 160;
-        const int k = 413;
-        int d = 500;
-
-        const unsigned seed_X = 42;
-        const unsigned seed_A = 70000;
-
-        // const auto distribution = JLMatrixDistribution::Gaussian;
-        // const int sparse_s = 3;
-
-        const long double eps = 0.30L;
-
-        JL_errore_distanze_core(n,k,d,seed_X,seed_A, JLMatrixDistribution::Gaussian, 0,"Gaussiana", eps);
-        fcn_form::wait_report();
-        JL_errore_distanze_core(n,k,d,seed_X,seed_A, JLMatrixDistribution::Rademacher, 1,"di Rademacher", eps);
-        fcn_form::wait_report();
-        JL_errore_distanze_core(n,k,d,seed_X,seed_A, JLMatrixDistribution::Sparse, 3,"di Achlioptas (sparse s=3)", eps);
-        fcn_form::wait_report();
-        JL_errore_distanze_core(n,k,d,seed_X,seed_A, JLMatrixDistribution::Sparse, 10,"di Achlioptas mod (sparse s=10)", eps);
-        fcn_form::wait_report();
-    }
+    void JL_Check_FNorm()       { JL_errore_run(1); }
+    void JL_Condizionamento()   { JL_errore_run(2); }
+    void JL_Errore_Numerico()   { JL_errore_run(3); }
+    void JL_Errore_Distanze()   { JL_errore_run(4); }
 
     void JL_Chess() {
         JLChessParams params;

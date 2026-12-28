@@ -405,6 +405,18 @@ namespace JL_PCA_BENCH_form {
     bool prompt(JLPcaBenchParams& p);
 }
 
+struct JLErroreParams {
+    int k = 413, d_min = 500, n_rounds = 6, d_factor = 2;
+    int n = 160, seed_X = 42, seed_A = 70000, eps_pct = 30;
+    int gaussian = 1, rademacher = 1;
+    int sparse_s1 = 3, sparse_s2 = 10; // 0: esclusa
+};
+
+namespace JL_ERRORE_form {
+    // prova = 1: Frobenius, 2: condizionamento, 3: prodotto, 4: distanze
+    bool prompt(JLErroreParams& p, int prova);
+}
+
 struct JLChessParams {
     std::string game_id = "Yg006qwa";
     int ply = 8;
