@@ -1,5 +1,6 @@
 #include "fcn_lib_form.h"
 #include "fcn_lib_jl_files.h"
+#include "fcn_lib_jl_k.h"
 
 #include "gn_form_runner.h"
 #include "gn_idle.h"
@@ -5896,6 +5897,176 @@ bool prompt(JLErroreParams& p, int prova) {
     return true;
 }
 } // namespace JL_ERRORE_form
+
+namespace JL_FREQ_form {
+namespace {
+    using Member = int JLFrequencyParams::*;
+    struct Field {
+        const char* label;
+        const char* hint;
+        int row, left, right, width;
+        double min, max;
+        Member member;
+        double JLFrequencyParams::* decimal_member = nullptr;
+    };
+    constexpr Field fields[] = {
+        {"n", "Numero di punti pari (due cluster bilanciati).", 1, 3, 35, 4, 4, 1000, &JLFrequencyParams::n},
+        {"d", "Dimensione originaria.", 1, 43, 77, 5, 2, 99999, &JLFrequencyParams::d},
+        {"seed X", "Seme del dataset.", 2, 3, 35, 9, 0, 999999999, &JLFrequencyParams::seed_X},
+        {"seed A", "Stesso seme gaussiano per le due proiezioni.", 2, 43, 77, 9, 0, 999999999, &JLFrequencyParams::seed_A},
+        {"delta %", "Probabilita' di fallimento complessiva: 5 = 0.05.", 3, 3, 35, 2, 1, 99, &JLFrequencyParams::delta_pct},
+        {"eps 1 %", "Tolleranza sulla distanza quadratica del pannello 1.", 5, 3, 17, 2, 1, 99, &JLFrequencyParams::eps1_pct},
+        {"k1", "0: usa k teorico; altrimenti k manuale, minore di d.", 5, 22, 38, 5, 0, 99999, &JLFrequencyParams::k1},
+        {"eps 2 %", "Tolleranza sulla distanza quadratica del pannello 2.", 6, 3, 17, 2, 1, 99, &JLFrequencyParams::eps2_pct},
+        {"k2", "0: usa k teorico; altrimenti k manuale, minore di d.", 6, 22, 38, 5, 0, 99999, &JLFrequencyParams::k2},
+        {"Modo", "Centroidi: 0 Federico, 1 legge di potenza.", 8, 3, 35, 1, 0, 1, &JLFrequencyParams::modo_centroidi},
+        {"D_ref", "Distanza nominale a d_ref in modo 1.", 8, 43, 77, 8, 0, 9999, nullptr, &JLFrequencyParams::D_ref},
+        {"d_ref", "Dimensione di riferimento in modo 1.", 9, 3, 35, 5, 1, 99999, &JLFrequencyParams::d_ref},
+        {"alfa", "Modo 1: D(d)=D_ref*(d/d_ref)^alfa.", 9, 43, 77, 7, -1, 1, nullptr, &JLFrequencyParams::alfa},
+        {"Colore", "Intra/inter: 1 rosso/ciano, 2 verde/magenta, 3 blu/giallo.", 10, 3, 35, 1, 1, 3, &JLFrequencyParams::palette},
+    };
+    constexpr std::size_t count = sizeof(fields)/sizeof(fields[0]);
+    constexpr std::size_t n_idx = 0, d_idx = 1, delta_idx = 4;
+    constexpr std::size_t eps_idx[] = {5, 7}, k_idx[] = {6, 8};
+
+    bool prepare(GnFormContext& c, void*) {
+        if (!c.fields || !c.values || c.field_count != count) return false;
+        for (std::size_t i = 0; i < count; ++i) {
+            const auto& f = fields[i];
+            c.fields[i] = GnEntrySpec{
+                c.layout.viewport.top + f.row, f.right - f.width + 1,
+                f.decimal_member ? GN_FIELD_BOUNDED_DECIMAL : GN_FIELD_BOUNDED_NATURAL,
+                static_cast<std::size_t>(f.width), f.min, f.max, 1, c.layout.echo_row
+            };
+        }
+        return true;
+    }
+
+    int integer(const std::string& value) {
+        return value.empty() ? 0 : std::stoi(value);
+    }
+
+    int theoretical(const GnFormContext& c, std::size_t panel) {
+        return jl_freq::k_guarantee(integer(c.values[n_idx]),
+            integer(c.values[eps_idx[panel]]) / 100.0,
+            integer(c.values[delta_idx]) / 100.0);
+    }
+
+    void render(const GnFormContext& c, void*) {
+        const auto& l = c.layout;
+        const int w = l.terminal_columns - 1, top = l.viewport.top;
+        gn_screen_clear();
+        gn_screen_cursor_visible(0);
+        fcn_form::write(l.header_top, 1, "14 - JL - Poligoni di frequenza", w, GN_SCREEN_TITLE);
+        fcn_form::write(l.header_top + 1, 3, "Distanze quadratiche, confronto di due proiezioni", w - 3);
+        fcn_form::separator(l.top_separator_row, l.terminal_columns);
+        fcn_form::write(top, 3, "DATASET E GARANZIA", w - 3);
+        fcn_form::write(top + 4, 3, "PROIEZIONI (k=0: automatico)", w - 3);
+        fcn_form::write(top + 7, 3, "CENTROIDI E PALETTE", w - 3);
+        for (std::size_t i = 0; i < count; ++i) {
+            const auto& e = c.fields[i];
+            fcn_form::write(e.row, fields[i].left,
+                std::string(i == c.lab ? "> " : "  ") + fields[i].label,
+                e.column - fields[i].left - 1);
+            fcn_form::write(e.row, e.column, fcn_form::field_value(c.values[i], e.length),
+                static_cast<int>(e.length), GN_SCREEN_FIELD);
+        }
+        for (std::size_t panel = 0; panel < 2; ++panel) {
+            std::string info = "k teorico: n.d.";
+            try {
+                const int kt = theoretical(c, panel);
+                const int manual = integer(c.values[k_idx[panel]]);
+                const int d = integer(c.values[d_idx]);
+                info = "k teorico: " + std::to_string(kt);
+                if (manual == 0 && kt >= d)
+                    info += " [auto >= d]";
+                else if (manual > 0)
+                    info += " (manuale)";
+            } catch (const std::exception&) {
+                // Valori ancora incompleti durante l'editing.
+            }
+            fcn_form::write(top + 5 + static_cast<int>(panel), 43, info, w - 43, GN_SCREEN_MESSAGE);
+        }
+        fcn_form::write(top + 10, 43, "1 R-C  2 G-M  3 B-Y", w - 43, GN_SCREEN_MESSAGE);
+        fcn_form::separator(l.bottom_separator_row, l.terminal_columns);
+        fcn_form::separator(l.status_separator_row, l.terminal_columns);
+        fcn_form::write(l.hint_row, 2, fields[c.lab].hint, w - 1, GN_SCREEN_MESSAGE);
+        if (!c.message.empty())
+            fcn_form::write(l.echo_row, 2, c.message, w - 1, GN_SCREEN_ERROR);
+        fcn_form::write(l.status_top, 2, "ESC Menu    Frecce / TAB    F10 Esegui", w - 1, GN_SCREEN_STATUS);
+        gn_screen_flush();
+    }
+
+    GnFormChangeResult change(GnEntryCommand cmd, GnFormContext& c, void*) {
+        return fcn_form::change_linear(cmd, c);
+    }
+
+    bool validate(GnFormContext& c, void*) {
+        // Range dei singoli campi: solo ENTRY. Qui regole fra campi.
+        for (std::size_t i = 0; i < count; ++i)
+            if (c.values[i].empty()) c.values[i] = "0";
+        if (integer(c.values[n_idx]) % 2 != 0) {
+            c.lab = n_idx;
+            c.message = "n deve essere pari.";
+            return false;
+        }
+        const int d = integer(c.values[d_idx]);
+        for (std::size_t panel = 0; panel < 2; ++panel) {
+            const int manual = integer(c.values[k_idx[panel]]);
+            if (manual > 0 && manual >= d) {
+                c.lab = k_idx[panel];
+                c.message = "k manuale deve essere minore di d.";
+                return false;
+            }
+            if (manual == 0 && theoretical(c, panel) >= d) {
+                c.lab = k_idx[panel];
+                c.message = "k automatico >= d: scegliere k manuale o cambiare i parametri.";
+                return false;
+            }
+        }
+        return true;
+    }
+}
+
+bool prompt(JLFrequencyParams& p) {
+    std::string values[count];
+    for (std::size_t i = 0; i < count; ++i) {
+        const auto& f = fields[i];
+        values[i] = f.decimal_member
+            ? JL_CLASS_PCA_form::decimal_value(p.*f.decimal_member, f.width)
+            : std::to_string(p.*f.member);
+    }
+    GnFormRunSpec spec{};
+    spec.layout_options.header_rows = 2;
+    spec.layout_options.top_separator = true;
+    spec.layout_options.bottom_separator = true;
+    spec.layout_options.hint_line = true;
+    spec.layout_options.echo_line = true;
+    spec.layout_options.status_rows = 1;
+    spec.layout_options.min_viewport_rows = 11;
+    spec.layout_options.min_viewport_columns = 80;
+    spec.values = values;
+    spec.field_count = count;
+    spec.prepare = prepare;
+    spec.render = render;
+    spec.change = change;
+    spec.validate = validate;
+    const auto result = gn_form_run_session(spec);
+    if (result == GN_FORM_RUN_ERROR)
+        std::cerr << "Impossibile aprire il form JL - Poligoni.\n";
+    if (result != GN_FORM_RUN_ACCEPT) return false;
+    auto updated = p;
+    for (std::size_t i = 0; i < count; ++i) {
+        const auto& f = fields[i];
+        if (f.decimal_member)
+            updated.*f.decimal_member = std::stod(values[i]);
+        else
+            updated.*f.member = integer(values[i]);
+    }
+    p = updated;
+    return true;
+}
+} // namespace JL_FREQ_form
 
 namespace JL_CHESS_form {
 namespace {

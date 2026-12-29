@@ -1,0 +1,887 @@
+<?xml version="1.0" encoding="utf-8"  standalone="no"?>
+<svg 
+ width="1800" height="900"
+ viewBox="0 0 1800 900"
+ xmlns="http://www.w3.org/2000/svg"
+ xmlns:xlink="http://www.w3.org/1999/xlink"
+>
+
+<title>Gnuplot</title>
+<desc>Produced by GNUPLOT 6.0 patchlevel 0 </desc>
+
+<g id="gnuplot_canvas">
+
+<rect x="0" y="0" width="1800" height="900" fill="none"/>
+<defs>
+
+	<circle id='gpDot' r='0.5' stroke-width='0.5' stroke='currentColor'/>
+	<path id='gpPt0' stroke-width='0.267' stroke='currentColor' d='M-1,0 h2 M0,-1 v2'/>
+	<path id='gpPt1' stroke-width='0.267' stroke='currentColor' d='M-1,-1 L1,1 M1,-1 L-1,1'/>
+	<path id='gpPt2' stroke-width='0.267' stroke='currentColor' d='M-1,0 L1,0 M0,-1 L0,1 M-1,-1 L1,1 M-1,1 L1,-1'/>
+	<rect id='gpPt3' stroke-width='0.267' stroke='currentColor' x='-1' y='-1' width='2' height='2'/>
+	<rect id='gpPt4' stroke-width='0.267' stroke='currentColor' fill='currentColor' x='-1' y='-1' width='2' height='2'/>
+	<circle id='gpPt5' stroke-width='0.267' stroke='currentColor' cx='0' cy='0' r='1'/>
+	<use xlink:href='#gpPt5' id='gpPt6' fill='currentColor' stroke='none'/>
+	<path id='gpPt7' stroke-width='0.267' stroke='currentColor' d='M0,-1.33 L-1.33,0.67 L1.33,0.67 z'/>
+	<use xlink:href='#gpPt7' id='gpPt8' fill='currentColor' stroke='none'/>
+	<use xlink:href='#gpPt7' id='gpPt9' stroke='currentColor' transform='rotate(180)'/>
+	<use xlink:href='#gpPt9' id='gpPt10' fill='currentColor' stroke='none'/>
+	<use xlink:href='#gpPt3' id='gpPt11' stroke='currentColor' transform='rotate(45)'/>
+	<use xlink:href='#gpPt11' id='gpPt12' fill='currentColor' stroke='none'/>
+	<path id='gpPt13' stroke-width='0.267' stroke='currentColor' d='M0,1.330 L1.265,0.411 L0.782,-1.067 L-0.782,-1.076 L-1.265,0.411 z'/>
+	<use xlink:href='#gpPt13' id='gpPt14' fill='currentColor' stroke='none'/>
+	<filter id='textbox' filterUnits='objectBoundingBox' x='0' y='0' height='1' width='1'>
+	  <feFlood flood-color='white' flood-opacity='1' result='bgnd'/>
+	  <feComposite in='SourceGraphic' in2='bgnd' operator='atop'/>
+	</filter>
+	<filter id='greybox' filterUnits='objectBoundingBox' x='0' y='0' height='1' width='1'>
+	  <feFlood flood-color='lightgrey' flood-opacity='1' result='grey'/>
+	  <feComposite in='SourceGraphic' in2='grey' operator='atop'/>
+	</filter>
+</defs>
+<g fill="none" color="white" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(900.00,19.23)" stroke="none" fill="rgb(0,0,0)" font-family="Helvetica" font-size="13.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica"  font-weight="bold" >X nero | intra/inter: rosso/ciano | n=300, d=16000</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M233.99,765.43 L239.61,765.43  '/>	<g transform="translate(226.99,769.98)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="14.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >0</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M233.99,662.52 L239.61,662.52  '/>	<g transform="translate(226.99,667.07)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="14.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >2000</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M233.99,559.62 L239.61,559.62  '/>	<g transform="translate(226.99,564.17)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="14.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >4000</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M233.99,456.71 L239.61,456.71  '/>	<g transform="translate(226.99,461.26)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="14.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >6000</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M233.99,353.81 L239.61,353.81  '/>	<g transform="translate(226.99,358.36)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="14.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >8000</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M233.99,250.90 L239.61,250.90  '/>	<g transform="translate(226.99,255.45)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="14.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >10000</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M321.29,765.43 L321.29,759.81  '/>	<g transform="translate(321.29,784.98)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="14.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >2500</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M437.75,765.43 L437.75,759.81  '/>	<g transform="translate(437.75,784.98)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="14.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >3000</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M554.21,765.43 L554.21,759.81  '/>	<g transform="translate(554.21,784.98)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="14.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >3500</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M670.67,765.43 L670.67,759.81  '/>	<g transform="translate(670.67,784.98)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="14.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >4000</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M787.13,765.43 L787.13,759.81  '/>	<g transform="translate(787.13,784.98)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="14.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >4500</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M233.99,151.50 L233.99,765.43 L836.38,765.43 L836.38,151.50 L233.99,151.50 Z  '/></g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+	<g id="gnuplot_plot_1a" ><title>'-'</title>
+<g fill="none" color="white" stroke="rgb(  0,   0,   0)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M233.99,765.43 L244.20,765.43 L254.41,765.43 L264.62,765.43 L274.83,765.43 L285.04,765.43 L295.25,765.43 L305.46,765.43
+		L315.67,765.43 L325.88,765.43 L336.09,765.43 L346.30,765.43 L356.51,765.43 L366.72,765.43 L376.93,765.43 L387.14,756.53
+		L397.35,591.36 L407.56,196.98 L417.77,410.35 L427.98,722.78 L438.19,764.61 L448.40,765.43 L458.61,765.43 L468.82,765.43
+		L479.03,765.43 L489.24,765.43 L499.45,765.43 L509.66,765.43 L519.87,765.43 L530.08,765.43 L540.29,765.43 L550.50,765.33
+		L560.71,759.56 L570.92,702.86 L581.13,484.39 L591.34,284.50 L601.55,496.95 L611.76,710.53 L621.97,761.67 L632.18,765.38
+		L642.39,765.43 L652.60,765.43 L662.81,765.43 L673.02,765.43 L683.23,765.43 L693.44,765.43 L703.65,765.43 L713.86,765.43
+		L724.07,765.43 L734.28,765.43 L744.49,765.43 L754.70,765.43 L764.91,765.43 L775.12,765.43 L785.33,765.43 L795.54,765.43
+		L805.75,765.43 L815.96,765.43 L826.17,765.43 L836.38,765.43  '/></g>
+	</g>
+	<g id="gnuplot_plot_2a" ><title>'-'</title>
+<g fill="none" color="white" stroke="rgb(  0,   0,   0)" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(224,  31,  31)'  d='M274.83,765.43 L285.04,765.38 L295.25,765.17 L305.46,764.92 L315.67,763.63 L325.88,759.92 L336.09,753.75 L346.30,743.72
+		L356.51,725.30 L366.72,701.78 L376.93,675.54 L387.14,649.61 L397.35,631.50 L407.56,619.20 L417.77,633.25 L427.98,647.19
+		L438.19,674.72 L448.40,695.97 L449.25,697.78 L450.10,699.60 L450.95,701.41 L451.80,703.22 L452.65,705.04 L453.50,706.85
+		L454.36,708.66 L455.21,710.48 L456.06,712.29 L456.91,714.11 L457.76,715.92 L458.61,717.73 L459.46,719.36 L460.31,720.98
+		L461.16,722.61 L462.01,724.23 L462.86,725.86 L463.71,727.48 L464.57,729.11 L465.42,730.73 L466.27,732.36 L467.12,733.98
+		L467.97,735.61 L468.82,737.23 L469.67,738.29 L470.52,739.35 L471.37,740.41 L472.22,741.47 L473.07,742.53 L473.93,743.59
+		L474.78,744.65 L475.63,745.71 L476.48,746.77  '/></g>
+	</g>
+	<g id="gnuplot_plot_3a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(223,  32,  32)'  d='M476.48,746.77 L477.33,747.82 L478.18,748.88 L479.03,749.94 L479.88,750.41  '/></g>
+	</g>
+	<g id="gnuplot_plot_4a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(222,  33,  33)'  d='M479.88,750.41 L480.73,750.89 L481.58,751.36  '/></g>
+	</g>
+	<g id="gnuplot_plot_5a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(221,  34,  34)'  d='M481.58,751.36 L482.43,751.83 L483.28,752.30  '/></g>
+	</g>
+	<g id="gnuplot_plot_6a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(220,  35,  35)'  d='M483.28,752.30 L484.14,752.77  '/></g>
+	</g>
+	<g id="gnuplot_plot_7a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(219,  36,  36)'  d='M484.14,752.77 L484.99,753.24 L485.84,753.72  '/></g>
+	</g>
+	<g id="gnuplot_plot_8a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(218,  37,  37)'  d='M485.84,753.72 L486.69,754.19  '/></g>
+	</g>
+	<g id="gnuplot_plot_9a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(217,  38,  38)'  d='M486.69,754.19 L487.54,754.66 L488.39,755.13  '/></g>
+	</g>
+	<g id="gnuplot_plot_10a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(216,  39,  39)'  d='M488.39,755.13 L489.24,755.60  '/></g>
+	</g>
+	<g id="gnuplot_plot_11a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(215,  40,  40)'  d='M489.24,755.60 L490.09,755.95  '/></g>
+	</g>
+	<g id="gnuplot_plot_12a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(213,  42,  42)'  d='M490.09,755.95 L490.94,756.29  '/></g>
+	</g>
+	<g id="gnuplot_plot_13a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(212,  43,  43)'  d='M490.94,756.29 L491.79,756.63  '/></g>
+	</g>
+	<g id="gnuplot_plot_14a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(210,  45,  45)'  d='M491.79,756.63 L492.64,756.97  '/></g>
+	</g>
+	<g id="gnuplot_plot_15a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(209,  46,  46)'  d='M492.64,756.97 L493.49,757.32  '/></g>
+	</g>
+	<g id="gnuplot_plot_16a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(207,  48,  48)'  d='M493.49,757.32 L494.35,757.66  '/></g>
+	</g>
+	<g id="gnuplot_plot_17a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(205,  50,  50)'  d='M494.35,757.66 L495.20,758.00  '/></g>
+	</g>
+	<g id="gnuplot_plot_18a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(204,  51,  51)'  d='M495.20,758.00 L496.05,758.35  '/></g>
+	</g>
+	<g id="gnuplot_plot_19a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(202,  53,  53)'  d='M496.05,758.35 L496.90,758.69  '/></g>
+	</g>
+	<g id="gnuplot_plot_20a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(200,  55,  55)'  d='M496.90,758.69 L497.75,759.03  '/></g>
+	</g>
+	<g id="gnuplot_plot_21a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(199,  56,  56)'  d='M497.75,759.03 L498.60,759.38  '/></g>
+	</g>
+	<g id="gnuplot_plot_22a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(197,  58,  58)'  d='M498.60,759.38 L499.45,759.72  '/></g>
+	</g>
+	<g id="gnuplot_plot_23a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(193,  62,  62)'  d='M499.45,759.72 L500.30,759.92  '/></g>
+	</g>
+	<g id="gnuplot_plot_24a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(187,  68,  68)'  d='M500.30,759.92 L501.15,760.12  '/></g>
+	</g>
+	<g id="gnuplot_plot_25a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(181,  74,  74)'  d='M501.15,760.12 L502.00,760.32  '/></g>
+	</g>
+	<g id="gnuplot_plot_26a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(174,  81,  81)'  d='M502.00,760.32 L502.85,760.52  '/></g>
+	</g>
+	<g id="gnuplot_plot_27a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(168,  87,  87)'  d='M502.85,760.52 L503.70,760.73  '/></g>
+	</g>
+	<g id="gnuplot_plot_28a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(162,  93,  93)'  d='M503.70,760.73 L504.56,760.93  '/></g>
+	</g>
+	<g id="gnuplot_plot_29a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(156,  99,  99)'  d='M504.56,760.93 L505.41,761.13  '/></g>
+	</g>
+	<g id="gnuplot_plot_30a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(149, 106, 106)'  d='M505.41,761.13 L506.26,761.33  '/></g>
+	</g>
+	<g id="gnuplot_plot_31a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(143, 112, 112)'  d='M506.26,761.33 L507.11,761.53  '/></g>
+	</g>
+	<g id="gnuplot_plot_32a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(137, 118, 118)'  d='M507.11,761.53 L507.96,761.73  '/></g>
+	</g>
+	<g id="gnuplot_plot_33a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(131, 124, 124)'  d='M507.96,761.73 L508.81,761.94  '/></g>
+	</g>
+	<g id="gnuplot_plot_34a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(125, 130, 130)'  d='M508.81,761.94 L509.66,762.14  '/></g>
+	</g>
+	<g id="gnuplot_plot_35a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(119, 136, 136)'  d='M509.66,762.14 L510.51,762.05  '/></g>
+	</g>
+	<g id="gnuplot_plot_36a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(115, 140, 140)'  d='M510.51,762.05 L511.36,761.96  '/></g>
+	</g>
+	<g id="gnuplot_plot_37a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(110, 145, 145)'  d='M511.36,761.96 L512.21,761.87  '/></g>
+	</g>
+	<g id="gnuplot_plot_38a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(106, 149, 149)'  d='M512.21,761.87 L513.06,761.78  '/></g>
+	</g>
+	<g id="gnuplot_plot_39a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(101, 154, 154)'  d='M513.06,761.78 L513.91,761.69  '/></g>
+	</g>
+	<g id="gnuplot_plot_40a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 97, 158, 158)'  d='M513.91,761.69 L514.77,761.60  '/></g>
+	</g>
+	<g id="gnuplot_plot_41a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 92, 163, 163)'  d='M514.77,761.60 L515.62,761.51  '/></g>
+	</g>
+	<g id="gnuplot_plot_42a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 88, 167, 167)'  d='M515.62,761.51 L516.47,761.42  '/></g>
+	</g>
+	<g id="gnuplot_plot_43a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 83, 172, 172)'  d='M516.47,761.42 L517.32,761.33  '/></g>
+	</g>
+	<g id="gnuplot_plot_44a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 79, 176, 176)'  d='M517.32,761.33 L518.17,761.24  '/></g>
+	</g>
+	<g id="gnuplot_plot_45a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 74, 181, 181)'  d='M518.17,761.24 L519.02,761.15  '/></g>
+	</g>
+	<g id="gnuplot_plot_46a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 70, 185, 185)'  d='M519.02,761.15 L519.87,761.06  '/></g>
+	</g>
+	<g id="gnuplot_plot_47a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 66, 189, 189)'  d='M519.87,761.06 L520.72,760.91  '/></g>
+	</g>
+	<g id="gnuplot_plot_48a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 63, 192, 192)'  d='M520.72,760.91 L521.57,760.76  '/></g>
+	</g>
+	<g id="gnuplot_plot_49a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 61, 194, 194)'  d='M521.57,760.76 L522.42,760.61  '/></g>
+	</g>
+	<g id="gnuplot_plot_50a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 58, 197, 197)'  d='M522.42,760.61 L523.27,760.46  '/></g>
+	</g>
+	<g id="gnuplot_plot_51a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 56, 199, 199)'  d='M523.27,760.46 L524.12,760.31  '/></g>
+	</g>
+	<g id="gnuplot_plot_52a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 53, 202, 202)'  d='M524.12,760.31 L524.98,760.16  '/></g>
+	</g>
+	<g id="gnuplot_plot_53a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 50, 205, 205)'  d='M524.98,760.16 L525.83,760.01  '/></g>
+	</g>
+	<g id="gnuplot_plot_54a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 48, 207, 207)'  d='M525.83,760.01 L526.68,759.86  '/></g>
+	</g>
+	<g id="gnuplot_plot_55a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 45, 210, 210)'  d='M526.68,759.86 L527.53,759.71  '/></g>
+	</g>
+	<g id="gnuplot_plot_56a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 42, 213, 213)'  d='M527.53,759.71 L528.38,759.56  '/></g>
+	</g>
+	<g id="gnuplot_plot_57a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 40, 215, 215)'  d='M528.38,759.56 L529.23,759.41  '/></g>
+	</g>
+	<g id="gnuplot_plot_58a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 37, 218, 218)'  d='M529.23,759.41 L530.08,759.26  '/></g>
+	</g>
+	<g id="gnuplot_plot_59a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 36, 219, 219)'  d='M530.08,759.26 L530.93,758.71  '/></g>
+	</g>
+	<g id="gnuplot_plot_60a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 35, 220, 220)'  d='M530.93,758.71 L531.78,758.16 L532.63,757.61 L533.48,757.06  '/></g>
+	</g>
+	<g id="gnuplot_plot_61a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 34, 221, 221)'  d='M533.48,757.06 L534.33,756.51 L535.19,755.96 L536.04,755.41  '/></g>
+	</g>
+	<g id="gnuplot_plot_62a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 33, 222, 222)'  d='M536.04,755.41 L536.89,754.86 L537.74,754.32 L538.59,753.77  '/></g>
+	</g>
+	<g id="gnuplot_plot_63a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 32, 223, 223)'  d='M538.59,753.77 L539.44,753.22 L540.29,752.67 L541.14,752.07 L541.99,751.48 L542.84,750.88 L543.69,750.29 L544.54,749.69
+		L545.40,749.09 L546.25,748.50 L547.10,747.90 L547.95,747.31 L548.80,746.71 L549.65,746.11 L550.50,745.52  '/></g>
+	</g>
+	<g id="gnuplot_plot_64a" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 31, 224, 224)'  d='M550.50,745.52 L551.35,744.67 L552.20,743.82 L553.05,742.97 L553.90,742.12 L554.75,741.27 L555.61,740.42 L556.46,739.57
+		L557.31,738.73 L558.16,737.88 L559.01,737.03 L559.86,736.18 L560.71,735.33 L570.92,721.28 L581.13,704.41 L591.34,688.51
+		L601.55,671.68 L611.76,659.49 L621.97,657.33 L632.18,652.75 L642.39,657.74 L652.60,671.32 L662.81,685.63 L673.02,699.57
+		L683.23,719.38 L693.44,732.14 L703.65,741.97 L713.86,752.52 L724.07,757.40 L734.28,761.11 L744.49,763.01 L754.70,764.40
+		L764.91,764.92 L775.12,765.28 L785.33,765.28 L795.54,765.43  '/></g>
+	</g>
+<g fill="none" color="white" stroke="rgb( 31, 224, 224)" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="black" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M233.99,151.50 L233.99,765.43 L836.38,765.43 L836.38,151.50 L233.99,151.50 Z  '/>	<g transform="translate(182.81,458.47) rotate(270.00)" stroke="none" fill="rgb(0,0,0)" font-family="Helvetica" font-size="11.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >Numero di coppie</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(535.18,806.51)" stroke="none" fill="rgb(0,0,0)" font-family="Helvetica" font-size="11.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >Distanza euclidea al quadrato</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(535.18,126.38)" stroke="none" fill="rgb(0,0,0)" font-family="Helvetica" font-size="15.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica"  font-weight="bold" >eps = 0.30 | k = 800 (auto)</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1026.61,765.43 L1032.23,765.43  '/>	<g transform="translate(1019.61,769.98)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="14.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >0</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1026.61,662.52 L1032.23,662.52  '/>	<g transform="translate(1019.61,667.07)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="14.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >2000</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1026.61,559.62 L1032.23,559.62  '/>	<g transform="translate(1019.61,564.17)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="14.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >4000</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1026.61,456.71 L1032.23,456.71  '/>	<g transform="translate(1019.61,461.26)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="14.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >6000</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1026.61,353.81 L1032.23,353.81  '/>	<g transform="translate(1019.61,358.36)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="14.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >8000</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1026.61,250.90 L1032.23,250.90  '/>	<g transform="translate(1019.61,255.45)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="14.00"  text-anchor="end">
+		<text><tspan font-family="Helvetica" >10000</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1113.91,765.43 L1113.91,759.81  '/>	<g transform="translate(1113.91,784.98)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="14.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >2500</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1230.36,765.43 L1230.36,759.81  '/>	<g transform="translate(1230.36,784.98)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="14.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >3000</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1346.82,765.43 L1346.82,759.81  '/>	<g transform="translate(1346.82,784.98)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="14.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >3500</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1463.28,765.43 L1463.28,759.81  '/>	<g transform="translate(1463.28,784.98)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="14.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >4000</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1579.74,765.43 L1579.74,759.81  '/>	<g transform="translate(1579.74,784.98)" stroke="none" fill="rgb(38,38,38)" font-family="Helvetica" font-size="14.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >4500</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1026.61,151.50 L1026.61,765.43 L1628.99,765.43 L1628.99,151.50 L1026.61,151.50 Z  '/></g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+	<g id="gnuplot_plot_1b" ><title>'-'</title>
+<g fill="none" color="white" stroke="rgb(  0,   0,   0)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1026.61,765.43 L1036.82,765.43 L1047.03,765.43 L1057.24,765.43 L1067.45,765.43 L1077.66,765.43 L1087.87,765.43 L1098.08,765.43
+		L1108.29,765.43 L1118.50,765.43 L1128.71,765.43 L1138.92,765.43 L1149.13,765.43 L1159.34,765.43 L1169.55,765.43 L1179.76,756.53
+		L1189.97,591.36 L1200.18,196.98 L1210.39,410.35 L1220.60,722.78 L1230.81,764.61 L1241.02,765.43 L1251.23,765.43 L1261.44,765.43
+		L1271.65,765.43 L1281.86,765.43 L1292.07,765.43 L1302.28,765.43 L1312.49,765.43 L1322.70,765.43 L1332.90,765.43 L1343.11,765.33
+		L1353.32,759.56 L1363.53,702.86 L1373.74,484.39 L1383.95,284.50 L1394.16,496.95 L1404.37,710.53 L1414.58,761.67 L1424.79,765.38
+		L1435.00,765.43 L1445.21,765.43 L1455.42,765.43 L1465.63,765.43 L1475.84,765.43 L1486.05,765.43 L1496.26,765.43 L1506.47,765.43
+		L1516.68,765.43 L1526.89,765.43 L1537.10,765.43 L1547.31,765.43 L1557.52,765.43 L1567.73,765.43 L1577.94,765.43 L1588.15,765.43
+		L1598.36,765.43 L1608.57,765.43 L1618.78,765.43 L1628.99,765.43  '/></g>
+	</g>
+	<g id="gnuplot_plot_2b" ><title>'-'</title>
+<g fill="none" color="white" stroke="rgb(  0,   0,   0)" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(224,  31,  31)'  d='M1026.61,765.43 L1036.82,765.38 L1047.03,765.38 L1057.24,765.33 L1067.45,765.17 L1077.66,764.45 L1087.87,763.94 L1098.08,761.47
+		L1108.29,756.07 L1118.50,752.93 L1128.71,741.92 L1138.92,727.35 L1149.13,713.10 L1159.34,695.97 L1169.55,679.50 L1179.76,661.03
+		L1189.97,658.97 L1200.18,654.86 L1210.39,657.43 L1211.24,658.04 L1212.09,658.66 L1212.94,659.27 L1213.79,659.88 L1214.64,660.50
+		L1215.49,661.11 L1216.34,661.72 L1217.19,662.34 L1218.04,662.95 L1218.90,663.56 L1219.75,664.17 L1220.60,664.79 L1221.45,665.75
+		L1222.30,666.71 L1223.15,667.67 L1224.00,668.63 L1224.85,669.59 L1225.70,670.55 L1226.55,671.51 L1227.40,672.47 L1228.25,673.43
+		L1229.10,674.39 L1229.96,675.35 L1230.81,676.31 L1231.66,677.97 L1232.51,679.62 L1233.36,681.28 L1234.21,682.93 L1235.06,684.59
+		L1235.91,686.24 L1236.76,687.90 L1237.61,689.55 L1238.46,691.21 L1239.31,692.86 L1240.17,694.52 L1241.02,696.17 L1241.87,697.52
+		L1242.72,698.88 L1243.57,700.23 L1244.42,701.58 L1245.27,702.93  '/></g>
+	</g>
+	<g id="gnuplot_plot_3b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(223,  32,  32)'  d='M1245.27,702.93 L1246.12,704.28 L1246.97,705.63 L1247.82,706.98 L1248.67,708.33 L1249.52,709.68 L1250.38,711.03 L1251.23,712.38
+		L1252.08,713.43 L1252.93,714.47 L1253.78,715.52  '/></g>
+	</g>
+	<g id="gnuplot_plot_4b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(222,  33,  33)'  d='M1253.78,715.52 L1254.63,716.57 L1255.48,717.61 L1256.33,718.66 L1257.18,719.71 L1258.03,720.75  '/></g>
+	</g>
+	<g id="gnuplot_plot_5b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(221,  34,  34)'  d='M1258.03,720.75 L1258.88,721.80 L1259.73,722.84 L1260.59,723.89 L1261.44,724.94  '/></g>
+	</g>
+	<g id="gnuplot_plot_6b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(220,  35,  35)'  d='M1261.44,724.94 L1262.29,725.80 L1263.14,726.67 L1263.99,727.53 L1264.84,728.40 L1265.69,729.27 L1266.54,730.13  '/></g>
+	</g>
+	<g id="gnuplot_plot_7b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(219,  36,  36)'  d='M1266.54,730.13 L1267.39,731.00 L1268.24,731.87 L1269.09,732.73 L1269.94,733.60 L1270.80,734.46  '/></g>
+	</g>
+	<g id="gnuplot_plot_8b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(218,  37,  37)'  d='M1270.80,734.46 L1271.65,735.33 L1272.50,736.12  '/></g>
+	</g>
+	<g id="gnuplot_plot_9b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(216,  39,  39)'  d='M1272.50,736.12 L1273.35,736.91  '/></g>
+	</g>
+	<g id="gnuplot_plot_10b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(214,  41,  41)'  d='M1273.35,736.91 L1274.20,737.70  '/></g>
+	</g>
+	<g id="gnuplot_plot_11b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(213,  42,  42)'  d='M1274.20,737.70 L1275.05,738.49  '/></g>
+	</g>
+	<g id="gnuplot_plot_12b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(211,  44,  44)'  d='M1275.05,738.49 L1275.90,739.27  '/></g>
+	</g>
+	<g id="gnuplot_plot_13b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(209,  46,  46)'  d='M1275.90,739.27 L1276.75,740.06  '/></g>
+	</g>
+	<g id="gnuplot_plot_14b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(208,  47,  47)'  d='M1276.75,740.06 L1277.60,740.85  '/></g>
+	</g>
+	<g id="gnuplot_plot_15b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(206,  49,  49)'  d='M1277.60,740.85 L1278.45,741.64  '/></g>
+	</g>
+	<g id="gnuplot_plot_16b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(204,  51,  51)'  d='M1278.45,741.64 L1279.30,742.43  '/></g>
+	</g>
+	<g id="gnuplot_plot_17b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(203,  52,  52)'  d='M1279.30,742.43 L1280.15,743.22  '/></g>
+	</g>
+	<g id="gnuplot_plot_18b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(201,  54,  54)'  d='M1280.15,743.22 L1281.00,744.01  '/></g>
+	</g>
+	<g id="gnuplot_plot_19b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(199,  56,  56)'  d='M1281.00,744.01 L1281.86,744.80  '/></g>
+	</g>
+	<g id="gnuplot_plot_20b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(197,  58,  58)'  d='M1281.86,744.80 L1282.71,745.35  '/></g>
+	</g>
+	<g id="gnuplot_plot_21b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(193,  62,  62)'  d='M1282.71,745.35 L1283.56,745.91  '/></g>
+	</g>
+	<g id="gnuplot_plot_22b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(189,  66,  66)'  d='M1283.56,745.91 L1284.41,746.47  '/></g>
+	</g>
+	<g id="gnuplot_plot_23b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(186,  69,  69)'  d='M1284.41,746.47 L1285.26,747.03  '/></g>
+	</g>
+	<g id="gnuplot_plot_24b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(182,  73,  73)'  d='M1285.26,747.03 L1286.11,747.58  '/></g>
+	</g>
+	<g id="gnuplot_plot_25b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(178,  77,  77)'  d='M1286.11,747.58 L1286.96,748.14  '/></g>
+	</g>
+	<g id="gnuplot_plot_26b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(175,  80,  80)'  d='M1286.96,748.14 L1287.81,748.70  '/></g>
+	</g>
+	<g id="gnuplot_plot_27b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(171,  84,  84)'  d='M1287.81,748.70 L1288.66,749.26  '/></g>
+	</g>
+	<g id="gnuplot_plot_28b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(167,  88,  88)'  d='M1288.66,749.26 L1289.51,749.81  '/></g>
+	</g>
+	<g id="gnuplot_plot_29b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(163,  92,  92)'  d='M1289.51,749.81 L1290.36,750.37  '/></g>
+	</g>
+	<g id="gnuplot_plot_30b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(160,  95,  95)'  d='M1290.36,750.37 L1291.21,750.93  '/></g>
+	</g>
+	<g id="gnuplot_plot_31b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(156,  99,  99)'  d='M1291.21,750.93 L1292.07,751.49  '/></g>
+	</g>
+	<g id="gnuplot_plot_32b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(153, 102, 102)'  d='M1292.07,751.49 L1292.92,751.66  '/></g>
+	</g>
+	<g id="gnuplot_plot_33b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(152, 103, 103)'  d='M1292.92,751.66 L1293.77,751.83  '/></g>
+	</g>
+	<g id="gnuplot_plot_34b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(150, 105, 105)'  d='M1293.77,751.83 L1294.62,752.00  '/></g>
+	</g>
+	<g id="gnuplot_plot_35b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(148, 107, 107)'  d='M1294.62,752.00 L1295.47,752.17  '/></g>
+	</g>
+	<g id="gnuplot_plot_36b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(147, 108, 108)'  d='M1295.47,752.17 L1296.32,752.34  '/></g>
+	</g>
+	<g id="gnuplot_plot_37b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(145, 110, 110)'  d='M1296.32,752.34 L1297.17,752.52  '/></g>
+	</g>
+	<g id="gnuplot_plot_38b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(144, 111, 111)'  d='M1297.17,752.52 L1298.02,752.69  '/></g>
+	</g>
+	<g id="gnuplot_plot_39b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(142, 113, 113)'  d='M1298.02,752.69 L1298.87,752.86  '/></g>
+	</g>
+	<g id="gnuplot_plot_40b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(140, 115, 115)'  d='M1298.87,752.86 L1299.72,753.03  '/></g>
+	</g>
+	<g id="gnuplot_plot_41b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(139, 116, 116)'  d='M1299.72,753.03 L1300.57,753.20  '/></g>
+	</g>
+	<g id="gnuplot_plot_42b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(137, 118, 118)'  d='M1300.57,753.20 L1301.42,753.37  '/></g>
+	</g>
+	<g id="gnuplot_plot_43b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(135, 120, 120)'  d='M1301.42,753.37 L1302.28,753.54  '/></g>
+	</g>
+	<g id="gnuplot_plot_44b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(133, 122, 122)'  d='M1302.28,753.54 L1303.13,753.31  '/></g>
+	</g>
+	<g id="gnuplot_plot_45b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(129, 126, 126)'  d='M1303.13,753.31 L1303.98,753.08  '/></g>
+	</g>
+	<g id="gnuplot_plot_46b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(125, 130, 130)'  d='M1303.98,753.08 L1304.83,752.85  '/></g>
+	</g>
+	<g id="gnuplot_plot_47b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(121, 134, 134)'  d='M1304.83,752.85 L1305.68,752.62  '/></g>
+	</g>
+	<g id="gnuplot_plot_48b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(117, 138, 138)'  d='M1305.68,752.62 L1306.53,752.39  '/></g>
+	</g>
+	<g id="gnuplot_plot_49b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(113, 142, 142)'  d='M1306.53,752.39 L1307.38,752.16  '/></g>
+	</g>
+	<g id="gnuplot_plot_50b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(110, 145, 145)'  d='M1307.38,752.16 L1308.23,751.92  '/></g>
+	</g>
+	<g id="gnuplot_plot_51b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(106, 149, 149)'  d='M1308.23,751.92 L1309.08,751.69  '/></g>
+	</g>
+	<g id="gnuplot_plot_52b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(102, 153, 153)'  d='M1309.08,751.69 L1309.93,751.46  '/></g>
+	</g>
+	<g id="gnuplot_plot_53b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 98, 157, 157)'  d='M1309.93,751.46 L1310.78,751.23  '/></g>
+	</g>
+	<g id="gnuplot_plot_54b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 94, 161, 161)'  d='M1310.78,751.23 L1311.63,751.00  '/></g>
+	</g>
+	<g id="gnuplot_plot_55b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 90, 165, 165)'  d='M1311.63,751.00 L1312.49,750.77  '/></g>
+	</g>
+	<g id="gnuplot_plot_56b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 87, 168, 168)'  d='M1312.49,750.77 L1313.34,750.47  '/></g>
+	</g>
+	<g id="gnuplot_plot_57b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 85, 170, 170)'  d='M1313.34,750.47 L1314.19,750.17  '/></g>
+	</g>
+	<g id="gnuplot_plot_58b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 82, 173, 173)'  d='M1314.19,750.17 L1315.04,749.87  '/></g>
+	</g>
+	<g id="gnuplot_plot_59b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 80, 175, 175)'  d='M1315.04,749.87 L1315.89,749.57  '/></g>
+	</g>
+	<g id="gnuplot_plot_60b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 77, 178, 178)'  d='M1315.89,749.57 L1316.74,749.27  '/></g>
+	</g>
+	<g id="gnuplot_plot_61b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 75, 180, 180)'  d='M1316.74,749.27 L1317.59,748.97  '/></g>
+	</g>
+	<g id="gnuplot_plot_62b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 72, 183, 183)'  d='M1317.59,748.97 L1318.44,748.66  '/></g>
+	</g>
+	<g id="gnuplot_plot_63b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 70, 185, 185)'  d='M1318.44,748.66 L1319.29,748.36  '/></g>
+	</g>
+	<g id="gnuplot_plot_64b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 67, 188, 188)'  d='M1319.29,748.36 L1320.14,748.06  '/></g>
+	</g>
+	<g id="gnuplot_plot_65b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 65, 190, 190)'  d='M1320.14,748.06 L1320.99,747.76  '/></g>
+	</g>
+	<g id="gnuplot_plot_66b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 62, 193, 193)'  d='M1320.99,747.76 L1321.84,747.46  '/></g>
+	</g>
+	<g id="gnuplot_plot_67b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 59, 196, 196)'  d='M1321.84,747.46 L1322.70,747.16  '/></g>
+	</g>
+	<g id="gnuplot_plot_68b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 57, 198, 198)'  d='M1322.70,747.16 L1323.55,746.73  '/></g>
+	</g>
+	<g id="gnuplot_plot_69b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 56, 199, 199)'  d='M1323.55,746.73 L1324.40,746.30  '/></g>
+	</g>
+	<g id="gnuplot_plot_70b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 54, 201, 201)'  d='M1324.40,746.30 L1325.25,745.86  '/></g>
+	</g>
+	<g id="gnuplot_plot_71b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 53, 202, 202)'  d='M1325.25,745.86 L1326.10,745.43  '/></g>
+	</g>
+	<g id="gnuplot_plot_72b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 51, 204, 204)'  d='M1326.10,745.43 L1326.95,745.00  '/></g>
+	</g>
+	<g id="gnuplot_plot_73b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 50, 205, 205)'  d='M1326.95,745.00 L1327.80,744.57  '/></g>
+	</g>
+	<g id="gnuplot_plot_74b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 48, 207, 207)'  d='M1327.80,744.57 L1328.65,744.13  '/></g>
+	</g>
+	<g id="gnuplot_plot_75b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 47, 208, 208)'  d='M1328.65,744.13 L1329.50,743.70  '/></g>
+	</g>
+	<g id="gnuplot_plot_76b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 45, 210, 210)'  d='M1329.50,743.70 L1330.35,743.27  '/></g>
+	</g>
+	<g id="gnuplot_plot_77b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 44, 211, 211)'  d='M1330.35,743.27 L1331.20,742.83  '/></g>
+	</g>
+	<g id="gnuplot_plot_78b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 42, 213, 213)'  d='M1331.20,742.83 L1332.05,742.40  '/></g>
+	</g>
+	<g id="gnuplot_plot_79b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 41, 214, 214)'  d='M1332.05,742.40 L1332.90,741.97  '/></g>
+	</g>
+	<g id="gnuplot_plot_80b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 40, 215, 215)'  d='M1332.90,741.97 L1333.76,741.29  '/></g>
+	</g>
+	<g id="gnuplot_plot_81b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 39, 216, 216)'  d='M1333.76,741.29 L1334.61,740.62  '/></g>
+	</g>
+	<g id="gnuplot_plot_82b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 38, 217, 217)'  d='M1334.61,740.62 L1335.46,739.95 L1336.31,739.27  '/></g>
+	</g>
+	<g id="gnuplot_plot_83b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 37, 218, 218)'  d='M1336.31,739.27 L1337.16,738.60 L1338.01,737.93  '/></g>
+	</g>
+	<g id="gnuplot_plot_84b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 36, 219, 219)'  d='M1338.01,737.93 L1338.86,737.26 L1339.71,736.58  '/></g>
+	</g>
+	<g id="gnuplot_plot_85b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 35, 220, 220)'  d='M1339.71,736.58 L1340.56,735.91 L1341.41,735.24  '/></g>
+	</g>
+	<g id="gnuplot_plot_86b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 34, 221, 221)'  d='M1341.41,735.24 L1342.26,734.56  '/></g>
+	</g>
+	<g id="gnuplot_plot_87b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 33, 222, 222)'  d='M1342.26,734.56 L1343.11,733.89 L1343.97,733.17 L1344.82,732.46 L1345.67,731.74 L1346.52,731.03  '/></g>
+	</g>
+	<g id="gnuplot_plot_88b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 32, 223, 223)'  d='M1346.52,731.03 L1347.37,730.31 L1348.22,729.59 L1349.07,728.88 L1349.92,728.16 L1350.77,727.44  '/></g>
+	</g>
+	<g id="gnuplot_plot_89b" ><title>'-'</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 31, 224, 224)'  d='M1350.77,727.44 L1351.62,726.73 L1352.47,726.01 L1353.32,725.30 L1354.18,724.16 L1355.03,723.02 L1355.88,721.89 L1356.73,720.75
+		L1357.58,719.62 L1358.43,718.48 L1359.28,717.34 L1360.13,716.21 L1360.98,715.07 L1361.83,713.93 L1362.68,712.80 L1363.53,711.66
+		L1364.39,711.03 L1365.24,710.40 L1366.09,709.77 L1366.94,709.14 L1367.79,708.51 L1368.64,707.88 L1369.49,707.25 L1370.34,706.62
+		L1371.19,705.99 L1372.04,705.36 L1372.89,704.73 L1373.74,704.10 L1374.60,703.09 L1375.45,702.09 L1376.30,701.09 L1377.15,700.08
+		L1378.00,699.08 L1378.85,698.08 L1379.70,697.07 L1380.55,696.07 L1381.40,695.07 L1382.25,694.06 L1383.10,693.06 L1383.95,692.06
+		L1384.80,691.33 L1385.66,690.60 L1386.51,689.87 L1387.36,689.14 L1388.21,688.41 L1389.06,687.68 L1389.91,686.96 L1390.76,686.23
+		L1391.61,685.50 L1392.46,684.77 L1393.31,684.04 L1394.16,683.31 L1404.37,675.95 L1414.58,676.88 L1424.79,675.80 L1435.00,679.04
+		L1445.21,684.65 L1455.42,695.51 L1465.63,703.12 L1475.84,719.17 L1486.05,725.50 L1496.26,733.43 L1506.47,743.36 L1516.68,749.89
+		L1526.89,755.24 L1537.10,756.58 L1547.31,760.49 L1557.52,762.65 L1567.73,764.30 L1577.94,764.71 L1588.15,765.12 L1598.36,765.12
+		L1608.57,765.17 L1618.78,765.38 L1628.99,765.43  '/></g>
+	</g>
+<g fill="none" color="white" stroke="rgb( 31, 224, 224)" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="black" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(  0,   0,   0)'  d='M1026.61,151.50 L1026.61,765.43 L1628.99,765.43 L1628.99,151.50 L1026.61,151.50 Z  '/>	<g transform="translate(975.43,458.47) rotate(270.00)" stroke="none" fill="rgb(0,0,0)" font-family="Helvetica" font-size="11.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >Numero di coppie</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(1327.80,806.51)" stroke="none" fill="rgb(0,0,0)" font-family="Helvetica" font-size="11.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica" >Distanza euclidea al quadrato</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(1327.80,126.38)" stroke="none" fill="rgb(0,0,0)" font-family="Helvetica" font-size="15.00"  text-anchor="middle">
+		<text><tspan font-family="Helvetica"  font-weight="bold" >eps = 0.30 | k = 500 (manuale)</tspan></text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="0.50" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+</g>
+</svg>
+

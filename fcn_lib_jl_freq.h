@@ -9,11 +9,13 @@
 #include <locale>
 #include <numeric>
 #include <ostream>
+#include <random>
 #include <stdexcept>
 #include <vector>
 
 #include "dataset_JL_centroidi_parametrici.hpp"
 #include "fcn_lib_calc.h"
+#include "fcn_lib_jl_k.h"
 
 // Esperimento: distribuzione empirica delle distanze quadratiche, prima/dopo JL.
 // Le frequenze sono conteggi di coppie NON ordinate (i < j), non densita'.
@@ -23,30 +25,34 @@ struct Params {
     int n = 160, d = 16000, seed_X = 42;
     unsigned seed_A = 70000;
     double delta = 0.05;
+    std::array<double, 2> eps{0.30, 0.30};
+    std::array<int, 2> k{0, 316}; // 0 = teorico
+    int palette = 3; // 1 R-C, 2 G-M, 3 B-Y
     JLConfigCentroidi centroidi{JLScalaCentroidi::LeggeDiPotenza, 4.0, 1000, 0.5};
 };
 
-inline constexpr std::array<double, 3> eps{0.10, 0.30, 0.50};
+inline constexpr std::size_t projections = 2;
 
 struct Pair {
     int i, j;
     bool intra;
-    std::array<double, 4> dist2; // X, Y_010, Y_030, Y_050
+    std::array<double, 3> dist2; // X, Y1, Y2
 };
 
 struct Stats {
     int k = 0;
+    int k_teorico = 0;
     double max_distortion = 0.0;
     std::size_t violations = 0;
 };
 
 struct Result {
     std::vector<Pair> pairs;
-    std::array<Stats, 3> stats;
+    std::array<Stats, projections> stats;
     double q1 = 0.0, q3 = 0.0, width = 0.0, origin = 0.0;
     bool fd_fallback = false;
     Vec centers;
-    std::array<Vec, 4> counts;
+    std::array<Vec, 3> counts, intra, inter;
 };
 
 // Quantile empirico per interpolazione lineare (indice (N-1)*p, base zero).
@@ -57,16 +63,6 @@ inline double quantile_sorted(const Vec& x, double p) {
     return x[i] + (t - i) * (x[std::min(i + 1, x.size() - 1)] - x[i]);
 }
 
-inline int k_guarantee(int n, double e, double delta) {
-    if (n < 2 || !(e > 0 && e < 1) || !(delta > 0 && delta < 1))
-        throw std::invalid_argument("Parametri garanzia JL non validi");
-    const double c = e*e/4.0 - e*e*e/6.0;
-    const double k = std::ceil((std::log(double(n)) + std::log(double(n-1))
-                                - std::log(delta)) / c);
-    if (!std::isfinite(k) || k > std::numeric_limits<int>::max())
-        throw std::overflow_error("Dimensione JL fuori intervallo");
-    return static_cast<int>(k);
-}
 
 inline void frequencies(Result& r) {
     Vec baseline;
@@ -101,7 +97,8 @@ inline void frequencies(Result& r) {
         throw std::runtime_error("Scaglionamento fuori intervallo");
     const std::size_t bins = static_cast<std::size_t>(std::floor(span)) + 1;
     r.centers.resize(bins);
-    for (auto& f : r.counts) f.assign(bins, 0.0);
+    for (auto* group : {&r.counts, &r.intra, &r.inter})
+        for (auto& f : *group) f.assign(bins, 0.0);
     for (std::size_t i = 0; i < bins; ++i)
         r.centers[i] = r.origin + (double(i) + 0.5) * r.width;
     for (const auto& pair : r.pairs) {
@@ -112,20 +109,31 @@ inline void frequencies(Result& r) {
             const auto idx = static_cast<std::size_t>(
                 std::clamp(b, 0.0, double(bins - 1)));
             ++r.counts[c][idx];
+            ++(pair.intra ? r.intra : r.inter)[c][idx];
         }
     }
-    for (const auto& f : r.counts)
-        if (std::accumulate(f.begin(), f.end(), 0.0) != double(r.pairs.size()))
-            throw std::logic_error("Frequenze non conservative");
+    const double n_intra = std::count_if(r.pairs.begin(), r.pairs.end(),
+        [](const Pair& pair) { return pair.intra; });
+    for (std::size_t c = 0; c < r.counts.size(); ++c) {
+        if (std::accumulate(r.intra[c].begin(), r.intra[c].end(), 0.0) != n_intra ||
+            std::accumulate(r.inter[c].begin(), r.inter[c].end(), 0.0) != double(r.pairs.size()) - n_intra)
+            throw std::logic_error("Frequenze intra/inter non conservative");
+        for (std::size_t i = 0; i < bins; ++i)
+            if (r.counts[c][i] != r.intra[c][i] + r.inter[c][i])
+                throw std::logic_error("Frequenze totali non conservative");
+    }
 }
 
 inline Result compute(const Params& p, std::ostream& progress) {
-    if (p.n < 2 || p.d <= 0) throw std::invalid_argument("n/d non validi");
+    if (p.n < 4 || p.n % 2 || p.d < 2) throw std::invalid_argument("n/d non validi");
+    if (p.palette < 1 || p.palette > 3) throw std::invalid_argument("Palette non valida");
     Result r;
-    for (std::size_t c = 0; c < eps.size(); ++c) {
-        r.stats[c].k = k_guarantee(p.n, eps[c], p.delta);
-        if (r.stats[c].k > p.d)
-            throw std::invalid_argument("Il k di garanzia eccede d");
+    for (std::size_t c = 0; c < p.eps.size(); ++c) {
+        auto& stat = r.stats[c];
+        stat.k_teorico = k_guarantee(p.n, p.eps[c], p.delta);
+        stat.k = p.k[c] == 0 ? stat.k_teorico : p.k[c];
+        if (stat.k < 1 || stat.k >= p.d)
+            throw std::invalid_argument("Il k effettivo deve essere minore di d");
     }
     const auto [X, labels] = genera_cluster(p.n, p.d, p.seed_X, p.centroidi);
     const Mat Xt = matrix_trasposta(X);
@@ -135,12 +143,12 @@ inline Result compute(const Params& p, std::ostream& progress) {
             const double x2 = vector_distanza2(X[i], X[j]);
             if (!(x2 > 0.0) || !std::isfinite(x2))
                 throw std::runtime_error("Coppia coincidente o distanza non finita");
-            r.pairs.push_back({i, j, labels[i] == labels[j], {x2, 0, 0, 0}});
+            r.pairs.push_back({i, j, labels[i] == labels[j], {x2, 0, 0}});
         }
 
-    for (std::size_t c = 0; c < eps.size(); ++c) {
+    for (std::size_t c = 0; c < p.eps.size(); ++c) {
         auto& stat = r.stats[c];
-        progress << "Proiezione eps=" << eps[c] << ", k=" << stat.k << "..." << std::endl;
+        progress << "Proiezione eps=" << p.eps[c] << ", k=" << stat.k << "..." << std::endl;
         // A*Xt, poi trasposta del SOLO risultato: evita una copia d*k di A.
         // Stesso seed per ogni k: righe gaussiane comuni a scala 1/sqrt(k).
         const Mat Y = [&] {
@@ -155,7 +163,7 @@ inline Result compute(const Params& p, std::ostream& progress) {
             pair.dist2[c+1] = y2;
             const double distortion = std::abs(y2 / pair.dist2[0] - 1.0);
             stat.max_distortion = std::max(stat.max_distortion, distortion);
-            stat.violations += distortion > eps[c];
+            stat.violations += distortion > p.eps[c];
         }
         progress << "  Max |R-1|=" << stat.max_distortion
                  << ", oltre soglia: " << stat.violations << '/' << r.pairs.size()
@@ -172,17 +180,18 @@ inline void csv_setup(std::ostream& out) {
 
 inline void write_frequencies(std::ostream& out, const Result& r) {
     csv_setup(out);
-    out << "centro_scaglione;freq_X;freq_Y_010;freq_Y_030;freq_Y_050\n";
+    out << "centro_scaglione;freq_X;freq_Y1;freq_Y2;intra_X;intra_Y1;intra_Y2;inter_X;inter_Y1;inter_Y2\n";
     for (std::size_t i = 0; i < r.centers.size(); ++i) {
         out << r.centers[i];
-        for (const auto& f : r.counts) out << ';' << static_cast<std::size_t>(f[i]);
+        for (const auto* group : {&r.counts, &r.intra, &r.inter})
+            for (const auto& f : *group) out << ';' << static_cast<std::size_t>(f[i]);
         out << '\n';
     }
 }
 
 inline void write_pairs(std::ostream& out, const Result& r) {
     csv_setup(out);
-    out << "i;j;intra;dist2_X;dist2_Y_010;dist2_Y_030;dist2_Y_050\n";
+    out << "i;j;intra;dist2_X;dist2_Y1;dist2_Y2\n";
     for (const auto& pair : r.pairs) {
         out << pair.i << ';' << pair.j << ';' << int(pair.intra);
         for (double v : pair.dist2) out << ';' << v;
@@ -190,21 +199,99 @@ inline void write_pairs(std::ostream& out, const Result& r) {
     }
 }
 
+// Calcolo diagnostico della distanza nominale (nel modo Federico si
+// ricostruiscono esattamente le prime 2*d estrazioni del generatore).
+inline double centroid_distance(const Params& p) {
+    if (p.centroidi.modo == JLScalaCentroidi::LeggeDiPotenza)
+        return p.centroidi.distanza_ref *
+            std::pow(double(p.d) / p.centroidi.d_ref, p.centroidi.alfa);
+    std::mt19937 rng(p.seed_X);
+    std::uniform_real_distribution<double> unif(-1.0, 1.0);
+    long double sum = 0.0L;
+    for (int j = 0; j < p.d; ++j) {
+        const double a = unif(rng), b = unif(rng);
+        const long double diff = static_cast<long double>(b) - a;
+        sum += diff * diff;
+    }
+    return std::sqrt(static_cast<double>(sum));
+}
+
 inline void write_summary(std::ostream& out, const Params& p, const Result& r) {
     csv_setup(out);
-    out << "n;d;seed_X;seed_A;delta;D_ref;d_ref;alfa;D_target;epsilon;k;"
+    out << "n;d;seed_X;seed_A;delta;modo_centroidi;D_ref;d_ref;alfa;D_centroidi;"
+           "palette;pannello;epsilon;k_richiesto;k_teorico;k_effettivo;"
            "coppie;max_distorsione;oltre_soglia;Q1_X;Q3_X;h;origine;scaglioni;fallback_FD\n";
-    const double D = p.centroidi.distanza_ref *
-        std::pow(double(p.d) / p.centroidi.d_ref, p.centroidi.alfa);
-    for (std::size_t c = 0; c < eps.size(); ++c) {
+    const bool controlled = p.centroidi.modo == JLScalaCentroidi::LeggeDiPotenza;
+    for (std::size_t c = 0; c < p.eps.size(); ++c) {
         const auto& s = r.stats[c];
         out << p.n << ';' << p.d << ';' << p.seed_X << ';' << p.seed_A << ';'
-            << p.delta << ';' << p.centroidi.distanza_ref << ';' << p.centroidi.d_ref << ';'
-            << p.centroidi.alfa << ';' << D << ';' << eps[c] << ';' << s.k << ';'
+            << p.delta << ';' << (controlled ? "LeggeDiPotenza" : "Federico") << ';';
+        if (controlled)
+            out << p.centroidi.distanza_ref << ';' << p.centroidi.d_ref << ';'
+                << p.centroidi.alfa;
+        else
+            out << ";;";
+        out << ';' << centroid_distance(p) << ';' << p.palette << ';' << c + 1
+            << ';' << p.eps[c] << ';' << p.k[c] << ';' << s.k_teorico << ';' << s.k << ';'
             << r.pairs.size() << ';' << s.max_distortion << ';' << s.violations << ';'
             << r.q1 << ';' << r.q3 << ';' << r.width << ';' << r.origin << ';'
             << r.centers.size() << ';' << int(r.fd_fallback) << '\n';
     }
+}
+
+// I colori RGB sono complementari, componente per componente.
+// Primari leggermente attenuati per la leggibilita' su fondo bianco.
+using RGB = std::array<int, 3>;
+inline RGB palette_intra(int palette) {
+    RGB rgb{31,31,31};
+    rgb.at(static_cast<std::size_t>(palette - 1)) = 224;
+    return rgb;
+}
+inline RGB blend(int palette, double f) {
+    const auto a = palette_intra(palette);
+    RGB rgb{};
+    for (std::size_t c = 0; c < rgb.size(); ++c)
+        rgb[c] = static_cast<int>(std::lround((1-f)*a[c] + f*(255-a[c])));
+    return rgb;
+}
+
+struct ColoredLine {
+    RGB color;
+    Vec x, y;
+};
+
+// Approssimazione cromatica per il backend Matplot++: interpola solo il
+// colore e suddivide i segmenti misti. Le ordinate restano sul poligono
+// lineare originale. Accorpa segmenti adiacenti dello stesso colore.
+inline std::vector<ColoredLine> colored_polygon(const Result& r, std::size_t c, int palette) {
+    Vec x = r.centers, y = r.counts.at(c);
+    Vec f(y.size(), 0.0);
+    for (std::size_t i = 0; i < f.size(); ++i)
+        if (y[i] > 0) f[i] = r.inter.at(c)[i] / y[i];
+    x.insert(x.begin(), x.front()-r.width); x.push_back(x.back()+r.width);
+    y.insert(y.begin(), 0.0); y.push_back(0.0);
+    f.insert(f.begin(), f.front()); f.push_back(f.back());
+    std::vector<ColoredLine> lines;
+    for (std::size_t i = 0; i+1 < x.size(); ++i) {
+        if (y[i] == 0 && y[i+1] == 0) continue;
+        const double l = y[i] > 0 ? f[i] : f[i+1];
+        const double rgt = y[i+1] > 0 ? f[i+1] : f[i];
+        const int steps = l == rgt ? 1 : 12;
+        for (int j = 0; j < steps; ++j) {
+            const double a = double(j)/steps, b = double(j+1)/steps;
+            const auto rgb = blend(palette, l + (rgt-l)*(a+b)/2);
+            const double xa = j == 0 ? x[i] : x[i]+a*(x[i+1]-x[i]);
+            const double xb = j+1 == steps ? x[i+1] : x[i]+b*(x[i+1]-x[i]);
+            const double ya = j == 0 ? y[i] : y[i]+a*(y[i+1]-y[i]);
+            const double yb = j+1 == steps ? y[i+1] : y[i]+b*(y[i+1]-y[i]);
+            if (lines.empty() || lines.back().color != rgb ||
+                lines.back().x.back() != xa || lines.back().y.back() != ya)
+                lines.push_back({rgb,{xa},{ya}});
+            lines.back().x.push_back(xb);
+            lines.back().y.push_back(yb);
+        }
+    }
+    return lines;
 }
 
 } // namespace jl_freq

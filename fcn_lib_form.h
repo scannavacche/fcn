@@ -417,6 +417,20 @@ namespace JL_ERRORE_form {
     bool prompt(JLErroreParams& p, int prova);
 }
 
+struct JLFrequencyParams {
+    int n = 160, d = 16000, seed_X = 42, seed_A = 70000;
+    int delta_pct = 5, eps1_pct = 30, k1 = 0, eps2_pct = 30, k2 = 316;
+    int modo_centroidi = 1; // 0 Federico, 1 legge di potenza
+    double D_ref = 4.0;
+    int d_ref = 1000;
+    double alfa = 0.5;
+    int palette = 3; // 1 R-C, 2 G-M, 3 B-Y
+};
+
+namespace JL_FREQ_form {
+    bool prompt(JLFrequencyParams& p);
+}
+
 struct JLChessParams {
     std::string game_id = "Yg006qwa";
     int ply = 8;

@@ -8459,93 +8459,109 @@ namespace {
 
     // EXP-14: distribuzioni delle distanze quadratiche prima/dopo JL.
     void JL_Frequency_Polygons() {
-        clear_screen();
-        try {
-            const jl_freq::Params p;
-            std::cout << "JL - Poligoni di frequenza delle distanze quadratiche\n"
-                      << "n=" << p.n << ", d=" << p.d
-                      << ", seed_X=" << p.seed_X << ", seed_A=" << p.seed_A
-                      << ", delta=" << p.delta << '\n';
-            const auto r = jl_freq::compute(p, std::cout);
+        JLFrequencyParams params;
+        while (JL_FREQ_form::prompt(params)) {
+            clear_screen();
+            try {
+                jl_freq::Params p;
+                p.n = params.n;
+                p.d = params.d;
+                p.seed_X = params.seed_X;
+                p.seed_A = params.seed_A;
+                p.delta = params.delta_pct / 100.0;
+                p.eps = {params.eps1_pct / 100.0, params.eps2_pct / 100.0};
+                p.k = {params.k1, params.k2};
+                p.palette = params.palette;
+                p.centroidi = {
+                    params.modo_centroidi == 0 ? JLScalaCentroidi::Federico
+                                             : JLScalaCentroidi::LeggeDiPotenza,
+                    params.D_ref, params.d_ref, params.alfa
+                };
+                std::cout << "JL - Poligoni di frequenza delle distanze quadratiche\n"
+                          << "n=" << p.n << ", d=" << p.d
+                          << ", seed_X=" << p.seed_X << ", seed_A=" << p.seed_A
+                          << ", delta=" << p.delta
+                          << ", D centroidi=" << jl_freq::centroid_distance(p) << '\n';
+                const auto r = jl_freq::compute(p, std::cout);
 
-            const jl_files::Store files{"data"};
-            const auto run = files.begin_run("distanze_poligoni", "JL_DIST_POLYGONS");
-            {
-                auto frequencies = run.open_new("frequenze.csv");
-                auto pairs = run.open_new("coppie.csv");
-                auto summary = run.open_new("summary.csv");
-                jl_freq::write_frequencies(frequencies, r);
-                jl_freq::write_pairs(pairs, r);
-                jl_freq::write_summary(summary, p, r);
-                for (auto* out : {&frequencies, &pairs, &summary}) {
-                    out->close();
-                    if (!*out) throw std::runtime_error("Scrittura CSV fallita");
+                const jl_files::Store files{"data"};
+                const auto run = files.begin_run("distanze_poligoni", "JL_DIST_POLYGONS");
+                {
+                    auto frequencies = run.open_new("frequenze.csv");
+                    auto pairs = run.open_new("coppie.csv");
+                    auto summary = run.open_new("summary.csv");
+                    jl_freq::write_frequencies(frequencies, r);
+                    jl_freq::write_pairs(pairs, r);
+                    jl_freq::write_summary(summary, p, r);
+                    for (auto* out : {&frequencies, &pairs, &summary}) {
+                        out->close();
+                        if (!*out) throw std::runtime_error("Scrittura CSV fallita");
+                    }
                 }
-            }
 
-            // Chiudi i poligoni a zero (due punti ausiliari solo grafici).
-            Vec x = r.centers;
-            x.insert(x.begin(), x.front() - r.width);
-            x.push_back(x.back() + r.width);
-            auto freq = r.counts;
-            double ymax = 0.0;
-            for (auto& f : freq) {
-                f.insert(f.begin(), 0.0);
-                f.push_back(0.0);
-                ymax = std::max(ymax, *std::max_element(f.begin(), f.end()));
-            }
-            const auto panel = [&](const figure_handle& fig, std::size_t tile, std::size_t c) {
-                auto ax = fig->nexttile(tile);
-                ax->hold(on);
-                auto before = matplot::plot(x, freq[0]);
-                before->color("blue");
-                before->line_width(2.5);
-                before->display_name("Originale X");
-                auto after = matplot::plot(x, freq[c+1]);
-                after->color("red");
-                after->line_width(2.5);
-                after->line_style("--");
-                after->display_name("Proiettato Y");
+                // Stessi scaglioni, stesse scale; originale nero in entrambi i pannelli.
+                Vec x = r.centers;
+                x.insert(x.begin(), x.front() - r.width);
+                x.push_back(x.back() + r.width);
+                Vec original = r.counts[0];
+                original.insert(original.begin(), 0.0);
+                original.push_back(0.0);
+                double ymax = 0.0;
+                for (const auto& f : r.counts)
+                    ymax = std::max(ymax, *std::max_element(f.begin(), f.end()));
+
+                const char* palette_names[] = {"rosso/ciano", "verde/magenta", "blu/giallo"};
                 std::ostringstream title;
-                title << std::fixed << std::setprecision(2) << "eps = " << jl_freq::eps[c]
-                      << " | k = " << r.stats[c].k;
-                ax->title(title.str());
-                ax->xlabel("Distanza euclidea al quadrato");
-                ax->ylabel("Numero di coppie");
-                ax->xlim({x.front(), x.back()});
-                ax->ylim({0.0, 1.08 * ymax});
-                ax->font_size(14.0f);
-                ax->legend();
-            };
+                title << "Numero di coppie | X nero | intra/inter: " << palette_names[p.palette - 1]
+                      << " | n=" << p.n << ", d=" << p.d;
+                auto fig = matplot_table_init(true, "JL - Poligoni di frequenza",
+                    title.str(), 1, 2);
+                fig->title_color({0.f, 0.f, 0.f, 0.f});
+                fig->title_font_size_multiplier(1.3f);
 
-            const auto save = [&](const figure_handle& fig, const std::string& filename) {
-                const auto path = run.result_path(filename);
+                for (std::size_t c = 0; c < p.eps.size(); ++c) {
+                    auto ax = fig->nexttile(c);
+                    ax->hold(on);
+                    auto before = ax->plot(x, original);
+                    before->color("black");
+                    before->line_width(1.0);
+
+                    // Il colore del tratto dipende dalla frazione di coppie inter.
+                    // La poligonale e' sempre quella delle frequenze totali.
+                    for (const auto& segment : jl_freq::colored_polygon(r, c+1, p.palette)) {
+                        auto after = ax->plot(segment.x, segment.y);
+                        const auto& rgb = segment.color;
+                        after->color(std::array<float, 4>{0.f, rgb[0]/255.f,
+                            rgb[1]/255.f, rgb[2]/255.f});
+                        after->line_width(2.5);
+                    }
+                    std::ostringstream panel_title;
+                    panel_title << std::fixed << std::setprecision(2)
+                                << "eps = " << p.eps[c] << " | k = " << r.stats[c].k
+                                << (p.k[c] == 0 ? " (auto)" : " (manuale)");
+                    ax->title(panel_title.str());
+                    ax->xlabel("Distanza euclidea al quadrato");
+                    ax->xlim({x.front(), x.back()});
+                    ax->ylim({0.0, 1.08 * ymax});
+                    ax->font_size(14.0f);
+                }
+
+                const auto path = run.result_path("poligoni.svg");
+                // save() e' asincrono: non interrogare immediatamente il filesystem.
                 if (!fig->save(path.string()))
                     throw std::runtime_error("Esportazione Matplot++ fallita: " + path.string());
-            };
+                fig->draw();
 
-            auto fig = matplot_table_init(true, "JL - Poligoni di frequenza",
-                "Distanze prima e dopo JL | n=160, d=16000", 1, 3);
-            for (std::size_t c = 0; c < jl_freq::eps.size(); ++c)
-                panel(fig, c, c);
-            save(fig, "poligoni.svg");
-            fig->draw();
-
-            auto cover = matplot_table_init(true, "JL - eps 0.30",
-                "Distanze prima e dopo JL | n=160, d=16000", 1, 1);
-            panel(cover, 0, 1);
-            save(cover, "poligono_030.svg");
-            cover->draw();
-
-            std::cout << "Coppie per distribuzione: " << r.pairs.size()
-                      << "\nLarghezza FD: " << r.width
-                      << "\nScaglioni comuni: " << r.centers.size()
-                      << "\nDirectory run: " << run.directory().string()
-                      << "\nCSV e figure SVG esportati.\n";
-        } catch (const std::exception& e) {
-            std::cerr << "JL_DIST_POLYGONS: " << e.what() << '\n';
+                std::cout << "Coppie per distribuzione: " << r.pairs.size()
+                          << "\nLarghezza FD: " << r.width
+                          << "\nScaglioni comuni: " << r.centers.size()
+                          << "\nDirectory run: " << run.directory().string()
+                          << "\nCSV scritti, richiesta esportazione SVG accettata.\n";
+            } catch (const std::exception& e) {
+                std::cerr << "JL_DIST_POLYGONS: " << e.what() << '\n';
+            }
+            fcn_form::wait_report();
         }
-        fcn_form::wait_report();
     }
 
 
