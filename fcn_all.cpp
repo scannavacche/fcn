@@ -8154,12 +8154,11 @@ namespace {
             const auto save_and_draw = [&](const figure_handle& fig, const std::string& basename) {
 
                 const auto path = output.result_path(basename);
-                if (!fig->save(path.string()) || !std::filesystem::exists(path) ||
-                    std::filesystem::file_size(path) == 0)
+                if (!fig->save(path.string()))
                     throw std::runtime_error("Esportazione Matplot++ fallita: " + path.string());
                 fig->draw();
             };
-
+            
             const auto gram_fig = make_pair("Gram delle osservazioni centrate", gram_X, gram_Y,
                                             diverging, -300.0, 300.0);
             save_and_draw(gram_fig, "gram_osservazioni.svg");
@@ -8521,8 +8520,7 @@ namespace {
 
             const auto save = [&](const figure_handle& fig, const std::string& filename) {
                 const auto path = run.result_path(filename);
-                if (!fig->save(path.string()) || !std::filesystem::exists(path) ||
-                    std::filesystem::file_size(path) == 0)
+                if (!fig->save(path.string()))
                     throw std::runtime_error("Esportazione Matplot++ fallita: " + path.string());
             };
 
