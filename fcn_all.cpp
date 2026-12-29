@@ -28,6 +28,7 @@
 #include "svd_qr.h"
 #include "fcn_lib_calc.h"
 #include "fcn_lib_jl_files.h"
+#include "fcn_lib_jl_freq.h"
 
 
 // inclusione nuovo menu e data entry grimm-style migrato da VBDOS
@@ -8457,6 +8458,99 @@ namespace {
     void JL_Errore_Numerico()   { JL_errore_run(3); }
     void JL_Errore_Distanze()   { JL_errore_run(4); }
 
+    // EXP-14: distribuzioni delle distanze quadratiche prima/dopo JL.
+    void JL_Frequency_Polygons() {
+        clear_screen();
+        try {
+            const jl_freq::Params p;
+            std::cout << "JL - Poligoni di frequenza delle distanze quadratiche\n"
+                      << "n=" << p.n << ", d=" << p.d
+                      << ", seed_X=" << p.seed_X << ", seed_A=" << p.seed_A
+                      << ", delta=" << p.delta << '\n';
+            const auto r = jl_freq::compute(p, std::cout);
+
+            const jl_files::Store files{"data"};
+            const auto run = files.begin_run("distanze_poligoni", "JL_DIST_POLYGONS");
+            {
+                auto frequencies = run.open_new("frequenze.csv");
+                auto pairs = run.open_new("coppie.csv");
+                auto summary = run.open_new("summary.csv");
+                jl_freq::write_frequencies(frequencies, r);
+                jl_freq::write_pairs(pairs, r);
+                jl_freq::write_summary(summary, p, r);
+                for (auto* out : {&frequencies, &pairs, &summary}) {
+                    out->close();
+                    if (!*out) throw std::runtime_error("Scrittura CSV fallita");
+                }
+            }
+
+            // Chiudi i poligoni a zero (due punti ausiliari solo grafici).
+            Vec x = r.centers;
+            x.insert(x.begin(), x.front() - r.width);
+            x.push_back(x.back() + r.width);
+            auto freq = r.counts;
+            double ymax = 0.0;
+            for (auto& f : freq) {
+                f.insert(f.begin(), 0.0);
+                f.push_back(0.0);
+                ymax = std::max(ymax, *std::max_element(f.begin(), f.end()));
+            }
+            const auto panel = [&](const figure_handle& fig, std::size_t tile, std::size_t c) {
+                auto ax = fig->nexttile(tile);
+                ax->hold(on);
+                auto before = matplot::plot(x, freq[0]);
+                before->color("blue");
+                before->line_width(2.5);
+                before->display_name("Originale X");
+                auto after = matplot::plot(x, freq[c+1]);
+                after->color("red");
+                after->line_width(2.5);
+                after->line_style("--");
+                after->display_name("Proiettato Y");
+                std::ostringstream title;
+                title << std::fixed << std::setprecision(2) << "eps = " << jl_freq::eps[c]
+                      << " | k = " << r.stats[c].k;
+                ax->title(title.str());
+                ax->xlabel("Distanza euclidea al quadrato");
+                ax->ylabel("Numero di coppie");
+                ax->xlim({x.front(), x.back()});
+                ax->ylim({0.0, 1.08 * ymax});
+                ax->font_size(14.0f);
+                ax->legend();
+            };
+
+            const auto save = [&](const figure_handle& fig, const std::string& filename) {
+                const auto path = run.result_path(filename);
+                if (!fig->save(path.string()) || !std::filesystem::exists(path) ||
+                    std::filesystem::file_size(path) == 0)
+                    throw std::runtime_error("Esportazione Matplot++ fallita: " + path.string());
+            };
+
+            auto fig = matplot_table_init(true, "JL - Poligoni di frequenza",
+                "Distanze prima e dopo JL | n=160, d=16000", 1, 3);
+            for (std::size_t c = 0; c < jl_freq::eps.size(); ++c)
+                panel(fig, c, c);
+            save(fig, "poligoni.svg");
+            fig->draw();
+
+            auto cover = matplot_table_init(true, "JL - eps 0.30",
+                "Distanze prima e dopo JL | n=160, d=16000", 1, 1);
+            panel(cover, 0, 1);
+            save(cover, "poligono_030.svg");
+            cover->draw();
+
+            std::cout << "Coppie per distribuzione: " << r.pairs.size()
+                      << "\nLarghezza FD: " << r.width
+                      << "\nScaglioni comuni: " << r.centers.size()
+                      << "\nDirectory run: " << run.directory().string()
+                      << "\nCSV e figure SVG esportati.\n";
+        } catch (const std::exception& e) {
+            std::cerr << "JL_DIST_POLYGONS: " << e.what() << '\n';
+        }
+        fcn_form::wait_report();
+    }
+
+
     void JL_Chess() {
         JLChessParams params;
         while (JL_CHESS_form::prompt(params)) {
@@ -8642,10 +8736,11 @@ namespace {
             {"PCA_JL_BENCH",    JL_benchmark_PCA},      // form ok
             {"PCA_JL_COSINE",   JL_Cosine_PCA},         //straight 
             {"PCA_JL_NN",       JL_Nearest_PCA},        //straight 
-            {"JL_FNorm",        JL_Check_FNorm},        //straight 
-            {"JL_ErrCond",      JL_Condizionamento},    //straight 
-            {"JL_ErrNumerico",  JL_Errore_Numerico},    //straight 
-            {"JL_ErrDist",      JL_Errore_Distanze},    //straight 
+            {"JL_FNorm",        JL_Check_FNorm},        // form ok 
+            {"JL_ErrCond",      JL_Condizionamento},    // form ok 
+            {"JL_ErrNumerico",  JL_Errore_Numerico},    // form ok 
+            {"JL_ErrDist",      JL_Errore_Distanze},    // form ok 
+            {"JL_dist_poly",    JL_Frequency_Polygons}, //straight
             {"PCA_JL_Chess",    JL_Chess},              //straight 
             {"sandbox",         sandbox}
             };

@@ -319,6 +319,12 @@
           "enabled": true
         },
         {
+          "key": 14,
+          "label": "JL - Poligoni di frequenza delle distanze",
+          "action": "JL_dist_poly",
+          "enabled": true
+        },
+        {
           "key": 16,
           "label": "Salve Professor Falken, la solita partita a scacchi?",
           "action": "PCA_JL_Chess",
